@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HF SOTA Antenna Smith Charts — 40m Stretched 1/4λ &amp; 17m/20m 5/8λ (Topology: Series C | Shunt L)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & HIGH-CONTRAST SCIENTIFIC BEAMER THEME
+       Zero external dependencies — 100% offline-ready for lecture halls & field
+       ========================================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --navy: #0f172a;
+      --navy-mid: #1e293b;
+      --crimson: #dc2626;
+      --crimson-soft: #fef2f2;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --teal-soft: #f0fdfa;
+      --amber: #d97706;
+      --amber-bright: #f59e0b;
+      --amber-soft: #fffbeb;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.07), 0 4px 14px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 12px 28px rgba(15, 23, 42, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================================
+       TOP HEADER & PERSISTENT CONTROL BAR
+       ========================================================================= */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 13px 20px;
+      border-bottom: 3px solid var(--crimson);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+    }
+
+    .header-inner {
+      max-width: 1700px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-title {
+      font-size: clamp(1.02rem, 1.55vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .brand-tag {
+      background: var(--crimson);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+    }
+
+    .brand-tag.teal {
+      background: var(--teal);
+    }
+
+    .brand-subtitle {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+    }
+
+    .controls-strip {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      padding: 9px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .controls-inner {
+      max-width: 1700px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px 14px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .control-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      gap: 3px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .seg-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    .seg-btn.active[data-ground="5"] { background: var(--blue); }
+    .seg-btn.active[data-ground="15"] { background: var(--crimson); }
+    .seg-btn.active[data-ground="30"] { background: var(--purple); }
+    .seg-btn.active[data-ground="all"] { background: #0f172a; }
+
+    .gb-toggle-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-mid);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .gb-toggle-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+
+    .gb-toggle-btn.active {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal-dark);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.14);
+    }
+
+    .gb-pill-ind {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      background: transparent;
+      display: inline-block;
+    }
+
+    .gb-toggle-btn.active .gb-pill-ind {
+      background: var(--teal);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot-blue { background: var(--blue); }
+    .dot-red { background: var(--crimson); }
+    .dot-purple { background: var(--purple); }
+
+    .seg-btn.active .dot {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    }
+
+    .multi-dot {
+      display: inline-flex;
+      gap: 2px;
+      align-items: center;
+    }
+    .multi-dot span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE & SECTION HEADERS
+       ========================================================================= */
+    .main-container {
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 16px 20px 30px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 12px;
+      padding: 9px 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-left: 5px solid var(--teal);
+      border-radius: var(--radius-md);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-banner.band40 {
+      border-left-color: var(--crimson);
+      margin-top: 22px;
+    }
+
+    .section-banner h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .section-banner .sec-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       CARD PRIMITIVES
+       ========================================================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .card-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .header-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-slate   { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .badge-teal    { background: var(--teal-soft); color: #0f766e; border-color: #99f6e4; }
+    .badge-emerald { background: var(--emerald-soft); color: #047857; border-color: #a7f3d0; }
+    .badge-blue    { background: var(--blue-soft); color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-amber   { background: var(--amber-soft); color: #b45309; border-color: #fde68a; }
+    .badge-red     { background: var(--crimson-soft); color: #b91c1c; border-color: #fecaca; }
+
+    .sandbox-jump-btn {
+      appearance: none;
+      border: 1px solid var(--border-mid);
+      background: #ffffff;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .sandbox-jump-btn:hover {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    /* =========================================================================
+       TAB 1: GROUP A (2 LARGE TOPO 3 CARDS) + GROUP B (5 + 1 40m GRID)
+       ========================================================================= */
+    .topo3-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1080px) {
+      .topo3-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .topo3-card-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 0;
+      align-items: stretch;
+    }
+
+    @media (max-width: 720px) {
+      .topo3-card-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .topo3-side-panel {
+      border-left: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .topo3-side-panel {
+        border-left: none;
+        border-top: 1px solid var(--border-light);
+      }
+    }
+
+    .inline-schem-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+    }
+
+    .inline-schem-title {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--teal-dark);
+      margin-bottom: 3px;
+    }
+
+    .step-ladder {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .step-row {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-left: 3.5px solid var(--amber);
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .step-row.step1 { border-left-color: var(--teal); }
+    .step-row.step2 { border-left-color: var(--crimson); }
+
+    .step-row .sr-k {
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .step-row .sr-v {
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .hw-callout {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+
+    .hw-callout strong {
+      color: #fbbf24;
+    }
+
+    .hw-callout .teal-hi {
+      color: #5eead4;
+      font-weight: 700;
+    }
+
+    /* Group B: 5 Individual 40m Charts + Legend Card */
+    .charts-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1200px) {
+      .charts-grid-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .charts-grid-5 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-stage {
+      padding: 6px 8px 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .smith-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-width: 440px;
+      user-select: none;
+    }
+
+    .smith-svg-topo3 {
+      max-width: 480px;
+    }
+
+    .smith-svg-large {
+      max-width: 660px;
+    }
+
+    /* Compact Metrics Strip */
+    .metrics-strip {
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      padding: 9px 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px 10px;
+    }
+
+    .metric-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .metric-k {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 800;
+    }
+
+    .metric-v {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .metric-v.accent-red     { color: var(--crimson); }
+    .metric-v.accent-emerald { color: var(--emerald); }
+    .metric-v.accent-teal    { color: var(--teal-dark); }
+    .metric-v.accent-amber   { color: var(--amber); }
+    .metric-v.accent-blue    { color: var(--blue); }
+
+    .kco-mini-bar {
+      padding: 6px 12px;
+      background: #f1f5f9;
+      border-top: 1px solid var(--border-light);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .compare-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .compare-mini-table th,
+    .compare-mini-table td {
+      padding: 5px 7px;
+      text-align: right;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .compare-mini-table th {
+      font-family: var(--font-sans);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 800;
+      background: #f1f5f9;
+    }
+
+    .compare-mini-table th:first-child,
+    .compare-mini-table td:first-child {
+      text-align: left;
+    }
+
+    .compare-mini-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Insight / Legend Card */
+    .insight-body {
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      flex: 1;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+    }
+
+    .legend-swatch {
+      width: 26px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .insight-callout {
+      border-left: 3.5px solid var(--teal);
+      background: var(--teal-soft);
+      padding: 9px 11px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.78rem;
+      color: #115e59;
+    }
+
+    .insight-callout.red-box {
+      border-left-color: var(--crimson);
+      background: var(--crimson-soft);
+      color: #7f1d1d;
+    }
+
+    /* =========================================================================
+       TAB 2: COMBINED OVERLAY + HYPERBOLA + MASTER TABLE
+       ========================================================================= */
+    .split-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .split-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .overlay-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      justify-content: center;
+    }
+
+    .length-pill {
+      appearance: none;
+      border: 1.5px solid var(--border-mid);
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .length-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .length-pill.dimmed {
+      opacity: 0.36;
+      background: #f1f5f9;
+    }
+
+    .quick-filter-btn {
+      appearance: none;
+      border: 1px solid var(--border-mid);
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .quick-filter-btn:hover {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .hyperbola-stage {
+      padding: 10px 12px 6px;
+      background: #ffffff;
+    }
+
+    .hyperbola-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 7px 8px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .summary-table th {
+      font-family: var(--font-sans);
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      font-weight: 800;
+    }
+
+    .summary-table th:first-child,
+    .summary-table td:first-child {
+      text-align: left;
+    }
+
+    .summary-table tr.group-row td {
+      background: #f1f5f9;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      text-align: left;
+      padding: 5px 8px;
+    }
+
+    .summary-table tbody tr:hover:not(.group-row) {
+      background: #f8fafc;
+    }
+
+    /* =========================================================================
+       TAB 3: INTERACTIVE BENCH SANDBOX
+       ========================================================================= */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .sandbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sandbox-controls {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .preset-banner {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .preset-banner-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      appearance: none;
+      border: 1.5px solid var(--border-mid);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: #f1f5f9;
+    }
+
+    .preset-chip.topo3-chip {
+      border-color: #99f6e4;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+
+    .preset-chip.topo3-chip:hover {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .preset-chip.active-chip {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .preset-chip.primary-action {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+
+    .preset-chip.primary-action:hover {
+      background: #047857;
+    }
+
+    .slider-block {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slider-block.disabled-block {
+      opacity: 0.52;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slider-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .slider-readout {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--crimson);
+    }
+
+    .slider-readout.teal {
+      color: var(--teal-dark);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+      accent-color: var(--navy);
+    }
+
+    .vna-input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .num-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .num-field label {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .num-field input {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1.5px solid var(--border-mid);
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: #ffffff;
+    }
+
+    .num-field input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.16);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tele-card {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tele-k {
+      font-size: 0.63rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .tele-v {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .tele-v.good { color: #34d399; }
+    .tele-v.teal { color: #5eead4; }
+    .tele-v.warn { color: #fbbf24; }
+    .tele-v.bad  { color: #f87171; }
+
+    .sandbox-physics-note {
+      font-size: 0.79rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #fde68a;
+      background: var(--amber-soft);
+      color: #92400e;
+      line-height: 1.45;
+    }
+
+    .sandbox-physics-note.ok {
+      border-color: #a7f3d0;
+      background: var(--emerald-soft);
+      color: #065f46;
+    }
+
+    .sandbox-physics-note.info {
+      border-color: #99f6e4;
+      background: var(--teal-soft);
+      color: #115e59;
+    }
+
+    /* =========================================================================
+       FLOATING TOOLTIP
+       ========================================================================= */
+    .rf-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      background: rgba(15, 23, 42, 0.96);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow-float);
+      max-width: 295px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.1s ease, transform 0.1s ease;
+    }
+
+    .rf-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .rf-tooltip .tt-title {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.77rem;
+      color: #fbbf24;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 3px;
+    }
+
+    .hover-target {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP HEADER
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-title">
+          <span>HF SOTA Antenna Smith Chart — 40m Stretched 1/4λ &amp; 17m/20m 5/8λ</span>
+          <span class="brand-tag teal">Topology</span>
+          <span class="brand-tag">Z₀ = 50 Ω</span>
+        </div>
+        <div class="brand-subtitle">
+          Induced-EMF Monopole Engine (Balanis) &nbsp;|&nbsp; VF = 0.97 &nbsp;|&nbsp; Ø = 1.0 mm &nbsp;|&nbsp; Coil Q_u = 300 (4 mm Copper Tube) &nbsp;|&nbsp; KCO-13 Silver Mica
+        </div>
+      </div>
+      <div class="brand-subtitle" style="text-align:right;">
+        Step 1: Shunt L rides Constant-G Circle &nbsp;→&nbsp; Step 2: Series C rides Constant-R Circle to 50 Ω
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       PERSISTENT GLOBAL CONTROL BAR
+       ======================================================================= -->
+  <nav class="controls-strip" aria-label="Dashboard Controls">
+    <div class="controls-inner">
+      <!-- 3 Main Tabs -->
+      <div class="control-group">
+        <span class="control-label">View</span>
+        <div class="segmented" role="tablist" id="viewTabs">
+          <button class="seg-btn active" role="tab" data-tab="atlas">1. Field Map</button>
+          <button class="seg-btn" role="tab" data-tab="overlay">2. Combined Overlay &amp; Physics</button>
+          <button class="seg-btn" role="tab" data-tab="sandbox">3. Interactive Bench Sandbox</button>
+        </div>
+      </div>
+
+      <!-- Ground Condition Buttons -->
+      <div class="control-group">
+        <span class="control-label">Ground Loss</span>
+        <div class="segmented" id="groundButtons">
+          <button class="seg-btn" data-ground="5">
+            <span class="dot dot-blue"></span>Good Radials 5 Ω
+          </button>
+          <button class="seg-btn active" data-ground="15">
+            <span class="dot dot-red"></span>Hillside 15 Ω
+          </button>
+          <button class="seg-btn" data-ground="30">
+            <span class="dot dot-purple"></span>Dry Rock 30 Ω
+          </button>
+          <button class="seg-btn" data-ground="all">
+            <span class="multi-dot">
+              <span style="background:var(--blue)"></span>
+              <span style="background:var(--crimson)"></span>
+              <span style="background:var(--purple)"></span>
+            </span>
+            Compare All 3 Grounds
+          </button>
+        </div>
+      </div>
+
+      <!-- Admittance G/B Grid Toggle -->
+      <div class="control-group">
+        <button class="gb-toggle-btn active" id="gbGridToggle" title="Overlay normalized constant-conductance (G) and constant-susceptance (B) circles">
+          <span class="gb-pill-ind"></span>
+          Show Admittance (G/B) Grid
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- =======================================================================
+       MAIN WORKSPACE
+       ======================================================================= -->
+  <main class="main-container">
+
+    <!-- =====================================================================
+         TAB 1: COMPLETE FIELD ATLAS (GROUP A: 17m/20m TOPO 3 + GROUP B: 40m)
+         ===================================================================== -->
+    <section id="panel-atlas" class="view-panel active">
+      <!-- Group A Section Banner -->
+      <div class="section-banner">
+        <div>
+          <h2>Group A — 5/8-Wave Verticals: Topology (Shunt L on Antenna + Series C to Coax)</h2>
+          <div class="sec-sub">Universal Hillside Match (R &lt; 50 Ω or R &gt; 50 Ω) &nbsp;|&nbsp; DC-Grounded Static Drain &nbsp;|&nbsp; Measured KCO-13 6.3 kV Silver Mica</div>
+        </div>
+        <span class="role-badge badge-teal">Step 1: Constant-G (Teal) → Step 2: Constant-R (Crimson)</span>
+      </div>
+      <div class="topo3-grid" id="groupAContainer"></div>
+
+      <!-- Group B Section Banner -->
+      <div class="section-banner band40">
+        <div>
+          <h2>Group B — 40m Stretched 1/4-Wave Verticals: Series C Only (7.100 MHz, Shunt Coil Unclipped)</h2>
+          <div class="sec-sub">7.000–7.200 MHz Sweep &nbsp;|&nbsp; Zero Coil Loss &nbsp;|&nbsp; Notice how Series C drops 10× across 3 meters along the C = 1/(ω·X_ant) hyperbola</div>
+        </div>
+        <span class="role-badge badge-red">Series C slides CCW along Constant-R to X = 0</span>
+      </div>
+      <div class="charts-grid-5" id="groupBContainer"></div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: COMBINED OVERLAY & PHYSICS
+         ===================================================================== -->
+    <section id="panel-overlay" class="view-panel">
+      <div class="split-2col">
+        <!-- Left: Large Combined Smith Chart for all 7 Antennas -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="card-title">Combined 7-Antenna Smith Chart Overlay</span>
+              <span class="card-sub" id="overlayGroundLabel">Hillside (R_gnd = 15 Ω)</span>
+            </div>
+            <div class="header-right-tools">
+              <button class="quick-filter-btn" id="filtAll">All 7</button>
+              <button class="quick-filter-btn" id="filt58">5/8λ Topo 3</button>
+              <button class="quick-filter-btn" id="filt40">40m Only</button>
+            </div>
+          </div>
+          <div class="chart-stage" id="combinedSmithHost"></div>
+          <div class="overlay-legend-bar" id="overlayLegendBar"></div>
+        </div>
+
+        <!-- Right: Hyperbolic Cliff + Master 7-Antenna Summary Table -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-title">40m Hyperbolic Cliff: X_ant(L) vs. Series C(L)</span>
+                <span class="card-sub">10.0 m to 13.0 m @ 7.100 MHz</span>
+              </div>
+              <span class="role-badge badge-red">C(L) = 1 / (ω · X_ant)</span>
+            </div>
+            <div class="hyperbola-stage" id="hyperbolaHost"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-title">Master Field Engineering Summary (All 7 Builds)</span>
+                <span class="card-sub">Coil Q_u = 300</span>
+              </div>
+              <span class="role-badge badge-slate">Exact Induced-EMF</span>
+            </div>
+            <div class="data-table-wrap">
+              <table class="summary-table" id="masterSummaryTable"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: INTERACTIVE BENCH SANDBOX
+         ===================================================================== -->
+    <section id="panel-sandbox" class="view-panel">
+      <div class="sandbox-grid">
+        <!-- Left: Live High-Resolution Smith Chart -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="card-title">Live Interactive Smith Chart</span>
+              <span class="card-sub" id="sandboxHeaderSub">17m 5/8λ Topo 3</span>
+            </div>
+            <div class="header-right-tools">
+              <span class="role-badge badge-emerald" id="sandboxSwrBadge">SWR 1.07:1</span>
+            </div>
+          </div>
+          <div class="chart-stage" id="sandboxSmithHost"></div>
+          <div class="metrics-strip" id="sandboxQuickStrip"></div>
+        </div>
+
+        <!-- Right: Presets, Live NanoVNA Mode, Sliders, TX Power & Telemetry -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="card-title">Bench &amp; Field Sandbox Controls</span>
+              <span class="card-sub">Real-Time Topology + 40m Modelling</span>
+            </div>
+            <button class="preset-chip primary-action" id="sbAutoTuneBtn">Auto-Tune L &amp; C</button>
+          </div>
+
+          <div class="sandbox-controls">
+            <!-- 7 Field Presets -->
+            <div class="preset-banner">
+              <div class="preset-banner-title">
+                <span>One-Click Field Presets (All 7 Builds)</span>
+                <label class="checkbox-label" style="color:var(--navy);text-transform:none;font-size:0.76rem;">
+                  <input type="checkbox" id="sbVnaModeCheck" />
+                  <span>Live NanoVNA Raw Z_ant Input</span>
+                </label>
+              </div>
+              <div class="preset-row" id="sbPresetButtons"></div>
+            </div>
+
+            <!-- Live NanoVNA Raw Input Panel (Shown when toggle checked) -->
+            <div class="slider-block" id="sbVnaBlock" style="display:none;border-color:var(--teal);background:var(--teal-soft);">
+              <div class="slider-header">
+                <span class="slider-label" style="color:var(--teal-dark);">Measured NanoVNA Raw Feedpoint (No Matching Box)</span>
+                <span class="slider-readout teal" id="sbVnaRpReadout">R_p = 1491 Ω</span>
+              </div>
+              <div class="vna-input-grid">
+                <div class="num-field">
+                  <label for="sbVnaR">Measured R_ant (Ω)</label>
+                  <input type="number" id="sbVnaR" step="0.5" min="1" max="1000" value="91.5" />
+                </div>
+                <div class="num-field">
+                  <label for="sbVnaX">Measured X_ant (Ω, − = cap)</label>
+                  <input type="number" id="sbVnaX" step="1.0" min="-1500" max="1500" value="-357.8" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Frequency & Wire Length -->
+            <div class="slider-block">
+              <div class="slider-header">
+                <span class="slider-label">Operating Frequency f₀</span>
+                <span class="slider-readout" id="sbFreqVal">18.118 MHz (17m)</span>
+              </div>
+              <input type="range" id="sbFreqSlider" min="6.800" max="30.000" step="0.002" value="18.118" />
+              <div class="preset-row">
+                <button class="preset-chip" data-band-f="7.100" data-band-lo="7.000" data-band-hi="7.200">40m (7.100)</button>
+                <button class="preset-chip" data-band-f="14.150" data-band-lo="14.000" data-band-hi="14.350">20m (14.150)</button>
+                <button class="preset-chip" data-band-f="18.118" data-band-lo="18.068" data-band-hi="18.168">17m (18.118)</button>
+                <button class="preset-chip" data-band-f="21.200" data-band-lo="21.000" data-band-hi="21.450">15m (21.200)</button>
+                <button class="preset-chip" data-band-f="28.400" data-band-lo="28.000" data-band-hi="28.800">10m (28.400)</button>
+              </div>
+            </div>
+
+            <div class="slider-block" id="sbModelSliders">
+              <div class="slider-header">
+                <span class="slider-label">Radiator Wire Length L (VF = 0.97)</span>
+                <span class="slider-readout" id="sbLenVal">10.35 m (0.645λ)</span>
+              </div>
+              <input type="range" id="sbLenSlider" min="6.00" max="15.00" step="0.01" value="10.35" />
+
+              <div class="slider-header" style="margin-top:4px;">
+                <span class="slider-label">Ground / Radial Loss R_gnd</span>
+                <span class="slider-readout" id="sbGndVal">15.0 Ω</span>
+              </div>
+              <input type="range" id="sbGndSlider" min="0" max="40" step="1" value="15" />
+            </div>
+
+            <!-- Shunt Inductor (Step 1) -->
+            <div class="slider-block">
+              <div class="slider-header">
+                <span class="slider-label">Step 1 — Shunt Coil L_shunt (Ant → GND, Q_u = 300)</span>
+                <span class="slider-readout teal" id="sbLVal">1.37 µH (+j156.0 Ω)</span>
+              </div>
+              <input type="range" id="sbLSlider" min="0.50" max="3.00" step="0.01" value="1.37" />
+              <div class="checkbox-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="sbUnclipLCheck" />
+                  <span>Unclip Shunt Coil (40m Series-C Only Mode)</span>
+                </label>
+                <div class="preset-row">
+                  <button class="preset-chip" data-set-l="1.37">1.37 µH (17m)</button>
+                  <button class="preset-chip" data-set-l="1.82">1.82 µH (20m)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Series Capacitor (Step 2) -->
+            <div class="slider-block">
+              <div class="slider-header">
+                <span class="slider-label">Step 2 — Series Capacitor C_ser (Coax → Ant)</span>
+                <span class="slider-readout" id="sbCapVal">34.52 pF (−j254.5 Ω)</span>
+              </div>
+              <input type="range" id="sbCapSlider" min="15" max="1500" step="0.1" value="34.52" />
+              <div class="checkbox-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="sbDirectCheck" />
+                  <span>Direct Bypass (No Series Cap)</span>
+                </label>
+                <div class="preset-row">
+                  <button class="preset-chip" data-set-cap="34.52">34.52 pF (17m)</button>
+                  <button class="preset-chip" data-set-cap="41.60">41.60 pF (20m)</button>
+                  <button class="preset-chip" data-set-cap="183.5">183.5 pF (11.35m)</button>
+                  <button class="preset-chip" data-set-cap="708.5">708.5 pF (10.35m)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TX Power Selector -->
+            <div class="slider-block" style="padding:8px 12px;">
+              <div class="checkbox-row">
+                <span class="slider-label">TX Power (RF Voltage / Current / VAR Stress)</span>
+                <div class="segmented" id="sbPowerButtons">
+                  <button class="seg-btn" data-pwr="5">5 W</button>
+                  <button class="seg-btn" data-pwr="50">50 W</button>
+                  <button class="seg-btn active" data-pwr="100">100 W</button>
+                  <button class="seg-btn" data-pwr="1000">1000 W</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live VNA Tuning Hint Banner -->
+            <div class="sandbox-physics-note info" id="sbTuningHint"></div>
+
+            <!-- Full Monospace Telemetry Grid -->
+            <div class="telemetry-grid" id="sbTelemetryGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Interactive Tooltip -->
+  <div class="rf-tooltip" id="rfTooltip"></div>
+
+  <!-- =======================================================================
+       PURE JAVASCRIPT: EXACT INDUCED-EMF PHYSICS + TOPO 3 + SVG SMITH ENGINE
+       ======================================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. CONSTANTS & ALL 7 EXACT SOTA CONFIGURATIONS
+         ===================================================================== */
+      const EULER_GAMMA = 0.5772156649015329;
+      const C_LIGHT = 299.792458; // MHz * m
+      const Z0 = 50.0;
+      const VF = 0.97;
+      const WIRE_DIA_MM = 1.0;
+      const COIL_QU = 300.0;
+
+      const GROUND_PROFILES = [
+        { rGnd: 5,  name: "Good Radials", shortName: "5 Ω Radials",  color: "#2563eb", arrowKey: "Blue"   },
+        { rGnd: 15, name: "Hillside",     shortName: "15 Ω Hillside", color: "#dc2626", arrowKey: "Red"    },
+        { rGnd: 30, name: "Dry Rock",     shortName: "30 Ω Rock",     color: "#7c3aed", arrowKey: "Purple" }
+      ];
+
+      // Group A: 5/8-Wave Verticals — Topology ONLY (Shunt L + Series C)
+      // Group B: 40m Quarter-Wave & Stretched 1/4-Wave Verticals — Series C Only
+      const ANTENNAS = [
+        {
+          id: "A17",
+          group: "A",
+          band: "17m",
+          title: "17m 5/8λ Vertical",
+          shortLabel: "17m 5/8λ (10.35m)",
+          freqMhz: 18.118,
+          fLow: 18.068,
+          fHigh: 18.168,
+          lengthM: 10.35,
+          topology: "Topo 3 (Shunt L + Series C)",
+          topoShort: "Topo 3",
+          useShuntL: true,
+          shuntLUh: 1.37,
+          directC: false,
+          seriesCPf: 34.52,
+          kcoText: "14.55 ∥ 19.97 pF (6.3 kV KCO-13)",
+          coilText: "1.37 µH (bare 1.67 µH 4mm tube, ~1 turn in)",
+          badgeText: "Shared 10.35 m Wire with 40m",
+          badgeClass: "badge-teal",
+          overlayColor: "#0d9488",
+          overlayArrow: "Teal"
+        },
+        {
+          id: "A20",
+          group: "A",
+          band: "20m",
+          title: "20m 5/8λ Vertical",
+          shortLabel: "20m 5/8λ (13.28m)",
+          freqMhz: 14.150,
+          fLow: 14.000,
+          fHigh: 14.350,
+          lengthM: 13.28,
+          topology: "Topo 3 (Shunt L + Series C)",
+          topoShort: "Topo 3",
+          useShuntL: true,
+          shuntLUh: 1.82,
+          directC: false,
+          seriesCPf: 41.60,
+          kcoText: "20.8 ∥ 20.8 pF (6.3 kV KCO-13)",
+          coilText: "1.82 µH (8.60 µH coil near 1.90 µH tap)",
+          badgeText: "Dedicated 20m 5/8λ",
+          badgeClass: "badge-blue",
+          overlayColor: "#1d4ed8",
+          overlayArrow: "Blue"
+        },
+        {
+          id: "B1000",
+          group: "B",
+          band: "40m",
+          title: "10.00 m",
+          shortLabel: "40m 10.00m Direct",
+          freqMhz: 7.100,
+          fLow: 7.000,
+          fHigh: 7.200,
+          lengthM: 10.00,
+          topology: "Direct Feed (No C, No L)",
+          topoShort: "Direct",
+          useShuntL: false,
+          shuntLUh: 1.67,
+          directC: true,
+          seriesCPf: null,
+          kcoText: "Direct Feed (No Series C, No Coil)",
+          coilText: "Unclipped",
+          badgeText: "Classic 1/4λ",
+          badgeClass: "badge-slate",
+          overlayColor: "#0284c7",
+          overlayArrow: "Sky"
+        },
+        {
+          id: "B1035",
+          group: "B",
+          band: "40m",
+          title: "10.35 m",
+          shortLabel: "40m 10.35m (Shared)",
+          freqMhz: 7.100,
+          fLow: 7.000,
+          fHigh: 7.200,
+          lengthM: 10.35,
+          topology: "Series C Only",
+          topoShort: "Series C",
+          useShuntL: false,
+          shuntLUh: 1.67,
+          directC: false,
+          seriesCPf: 708.5,
+          exactNote: "exact 723 pF",
+          kcoText: "334.8 ∥ 373.7 = 708.5 pF (5 kV, exact 723)",
+          coilText: "Unclipped",
+          badgeText: "Shared 10.35 m Wire with 17m",
+          badgeClass: "badge-emerald",
+          overlayColor: "#059669",
+          overlayArrow: "Emerald"
+        },
+        {
+          id: "B1135",
+          group: "B",
+          band: "40m",
+          title: "11.35 m",
+          shortLabel: "40m 11.35m (50Ω Peak)",
+          freqMhz: 7.100,
+          fLow: 7.000,
+          fHigh: 7.200,
+          lengthM: 11.35,
+          topology: "Series C Only",
+          topoShort: "Series C",
+          useShuntL: false,
+          shuntLUh: 1.67,
+          directC: false,
+          seriesCPf: 183.5,
+          exactNote: "exact 184 pF",
+          kcoText: "87.1 ∥ 96.39 = 183.5 pF (6.3 kV, exact 184)",
+          coilText: "Unclipped",
+          badgeText: "50 Ω R_rad Peak",
+          badgeClass: "badge-blue",
+          overlayColor: "#7c3aed",
+          overlayArrow: "Purple"
+        },
+        {
+          id: "B1200",
+          group: "B",
+          band: "40m",
+          title: "12.00 m",
+          shortLabel: "40m 12.00m (Max EIRP)",
+          freqMhz: 7.100,
+          fLow: 7.000,
+          fHigh: 7.200,
+          lengthM: 12.00,
+          topology: "Series C Only",
+          topoShort: "Series C",
+          useShuntL: false,
+          shuntLUh: 1.67,
+          directC: false,
+          seriesCPf: 121.1,
+          exactNote: "exact 121 pF",
+          kcoText: "24.67 ∥ 96.39 = 121.1 pF (6.3 kV, exact 121)",
+          coilText: "Unclipped",
+          badgeText: "Max EIRP Stretch",
+          badgeClass: "badge-amber",
+          overlayColor: "#d97706",
+          overlayArrow: "Amber"
+        },
+        {
+          id: "B1300",
+          group: "B",
+          band: "40m",
+          title: "13.00 m",
+          shortLabel: "40m 13.00m (BW Limit)",
+          freqMhz: 7.100,
+          fLow: 7.000,
+          fHigh: 7.200,
+          lengthM: 13.00,
+          topology: "Series C Only",
+          topoShort: "Series C",
+          useShuntL: false,
+          shuntLUh: 1.67,
+          directC: false,
+          seriesCPf: 76.4,
+          exactNote: "exact 76.4 pF",
+          kcoText: "76.4 pF (e.g., 100 ⊕ 334.8 series = 77.0 pF)",
+          coilText: "Unclipped",
+          badgeText: "2:1 BW Limit",
+          badgeClass: "badge-red",
+          overlayColor: "#dc2626",
+          overlayArrow: "Red"
+        }
+      ];
+
+      /* Global UI State */
+      const state = {
+        activeTab: "atlas",     // "atlas" | "overlay" | "sandbox"
+        groundMode: "15",       // "5" | "15" | "30" | "all"
+        showAdmittance: true,   // Global G/B Admittance Grid overlay
+        overlayVisible: {
+          A17: true, A20: true, B1000: true, B1035: true, B1135: true, B1200: true, B1300: true
+        },
+        sandbox: {
+          activePresetId: "A17",
+          vnaMode: false,
+          vnaR: 91.5,
+          vnaX: -357.8,
+          freqMhz: 18.118,
+          fLow: 18.068,
+          fHigh: 18.168,
+          lengthM: 10.35,
+          rGnd: 15.0,
+          useShuntL: true,
+          shuntLUh: 1.37,
+          directC: false,
+          seriesCPf: 34.52,
+          txPowerW: 100
+        }
+      };
+
+      /* =====================================================================
+         2. COMPLEX ARITHMETIC & EXACT INDUCED-EMF PHYSICS ENGINE (BALANIS)
+         ===================================================================== */
+      const C = {
+        add: (a, b) => ({ re: a.re + b.re, im: a.im + b.im }),
+        sub: (a, b) => ({ re: a.re - b.re, im: a.im - b.im }),
+        mul: (a, b) => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }),
+        div: (a, b) => {
+          const d = b.re * b.re + b.im * b.im;
+          return { re: (a.re * b.re + a.im * b.im) / d, im: (a.im * b.re - a.re * b.im) / d };
+        },
+        inv: a => {
+          const d = a.re * a.re + a.im * a.im;
+          return { re: a.re / d, im: -a.im / d };
+        },
+        abs: a => Math.hypot(a.re, a.im),
+        par: (a, b) => C.div(C.mul(a, b), C.add(a, b))
+      };
+
+      function simpson(fn, a, b, n) {
+        const steps = n % 2 === 0 ? n : n + 1;
+        const h = (b - a) / steps;
+        let sum = fn(a) + fn(b);
+        for (let i = 1; i < steps; i++) {
+          const x = a + i * h;
+          sum += (i % 2 === 1 ? 4.0 : 2.0) * fn(x);
+        }
+        return (sum * h) / 3.0;
+      }
+
+      function sici(x) {
+        if (x <= 0) return { si: 0, ci: -Infinity };
+        const si = simpson(t => (t < 1e-7 ? 1.0 - (t * t) / 6.0 : Math.sin(t) / t), 0, x, 200);
+        const ciInt = simpson(t => (t < 1e-7 ? -0.5 * t : (Math.cos(t) - 1.0) / t), 0, x, 200);
+        const ci = EULER_GAMMA + Math.log(x) + ciInt;
+        return { si, ci };
+      }
+
+      const _monoCache = new Map();
+      function monopolePhysics(freqMhz, lengthM, vf = VF, wireDiaMm = WIRE_DIA_MM) {
+        const key = `${freqMhz.toFixed(4)}_${lengthM.toFixed(4)}`;
+        if (_monoCache.has(key)) return _monoCache.get(key);
+
+        const lam = C_LIGHT / freqMhz;
+        const hElec = (lengthM / vf) / lam;
+        const k = 2.0 * Math.PI;
+        const kh = k * hElec;
+        const kl = 2.0 * kh;
+        const eta0 = 120.0 * Math.PI;
+
+        const { si: siKl, ci: ciKl } = sici(kl);
+        const { si: si2Kl, ci: ci2Kl } = sici(2.0 * kl);
+
+        const rRDip = (eta0 / (2.0 * Math.PI)) * (
+          EULER_GAMMA + Math.log(kl) - ciKl
+          + 0.5 * Math.sin(kl) * (si2Kl - 2.0 * siKl)
+          + 0.5 * Math.cos(kl) * (EULER_GAMMA + Math.log(kl / 2.0) + ci2Kl - 2.0 * ciKl)
+        );
+
+        const aOverLam = (0.5 * wireDiaMm * 1e-3) / lam;
+        const arg = (2.0 * k * aOverLam * aOverLam) / (2.0 * hElec);
+        const { ci: ciArg } = sici(arg);
+
+        const xMDip = (eta0 / (4.0 * Math.PI)) * (
+          2.0 * siKl
+          + Math.cos(kl) * (2.0 * siKl - si2Kl)
+          - Math.sin(kl) * (2.0 * ciKl - ci2Kl - ciArg)
+        );
+
+        const sinKh = Math.sin(kh);
+        const sin2Kh = Math.max(sinKh * sinKh, 1e-6);
+        const rRad = (0.5 * rRDip) / sin2Kh;
+        const xAnt = (0.5 * xMDip) / sin2Kh;
+
+        // Current-maximum referred radiation resistance R_r(I_max)
+        const rRadImax = hElec <= 0.25 ? rRad : 0.5 * rRDip;
+
+        // Exact horizon directivity D_hor over PEC ground (theta = pi/2)
+        const fHor = Math.abs(1.0 - Math.cos(kh));
+        const patInt = simpson(theta => {
+          if (theta < 1e-6) return 0.0;
+          const s = Math.sin(theta);
+          const f = (Math.cos(kh * Math.cos(theta)) - Math.cos(kh)) / s;
+          return f * f * s;
+        }, 0, Math.PI / 2.0, 140);
+        const dirLin = patInt > 1e-12 ? (2.0 * fHor * fHor) / patInt : 1.0;
+        const dirDbi = 10.0 * Math.log10(Math.max(dirLin, 1e-6));
+
+        const res = { rRad, rRadImax, xAnt, hElec, dirDbi };
+        _monoCache.set(key, res);
+        return res;
+      }
+
+      function zToGamma(z, z0 = Z0) {
+        const dr = z.re + z0;
+        const denom = dr * dr + z.im * z.im;
+        const u = ((z.re - z0) * dr + z.im * z.im) / denom;
+        const v = (2.0 * z0 * z.im) / denom;
+        const mag = Math.hypot(u, v);
+        const angDeg = (Math.atan2(v, u) * 180.0) / Math.PI;
+        const swr = mag >= 0.99999 ? 999.9 : (1.0 + mag) / (1.0 - mag);
+        const rlDb = mag <= 1e-9 ? 99.9 : -20.0 * Math.log10(mag);
+        const mismatchDb = mag >= 0.99999 ? -99.9 : 10.0 * Math.log10(1.0 - mag * mag);
+        return { u, v, mag, angDeg, swr, rlDb, mismatchDb };
+      }
+
+      /**
+       * Evaluates any single-frequency or band-sweep network (Topology or Series-C Only)
+       */
+      function evaluateNetwork(opts) {
+        const {
+          freqMhz, fLow, fHigh, lengthM, rGnd,
+          useShuntL, shuntLUh, directC, seriesCPf,
+          txPowerW = 100.0, qCoil = COIL_QU,
+          vnaMode = false, vnaR = 91.5, vnaX = -357.8
+        } = opts;
+
+        const w0 = 2.0 * Math.PI * freqMhz * 1e6;
+        let zAnt, rRad, rRadImax, hElec, dirDbi;
+
+        if (vnaMode) {
+          zAnt = { re: Math.max(vnaR, 0.5), im: vnaX };
+          rRad = zAnt.re;
+          rRadImax = zAnt.re;
+          hElec = null;
+          dirDbi = null;
+        } else {
+          const p0 = monopolePhysics(freqMhz, lengthM);
+          zAnt = { re: p0.rRad + rGnd, im: p0.xAnt };
+          rRad = p0.rRad;
+          rRadImax = p0.rRadImax;
+          hElec = p0.hElec;
+          dirDbi = p0.dirDbi;
+        }
+
+        // Step 1: Shunt L across Antenna to Ground (finite Q_u = 300)
+        let zL0 = null;
+        let zMid = { ...zAnt };
+        const shuntArc = [];
+
+        if (useShuntL && shuntLUh > 0) {
+          const xL0 = w0 * shuntLUh * 1e-6;
+          zL0 = { re: xL0 / qCoil, im: xL0 };
+          zMid = C.par(zAnt, zL0);
+
+          // Trace smoothly along constant-conductance G circle by sweeping 1/L from 0 -> 1/L_shunt
+          const yAnt = C.inv(zAnt);
+          const yL = C.inv(zL0);
+          const stepsL = 96;
+          for (let i = 0; i <= stepsL; i++) {
+            const t = i / stepsL;
+            const yStep = { re: yAnt.re + t * yL.re, im: yAnt.im + t * yL.im };
+            const zStep = C.inv(yStep);
+            const gStep = zToGamma(zStep);
+            shuntArc.push({ u: gStep.u, v: gStep.v, z: zStep });
+          }
+        }
+
+        // Step 2: Series C to Coax
+        const isDirectC = directC || !seriesCPf || seriesCPf <= 0;
+        const xC0 = isDirectC ? 0.0 : -1.0 / (w0 * seriesCPf * 1e-12);
+        const zIn = { re: zMid.re, im: zMid.im + xC0 };
+        const capArc = [];
+
+        if (!isDirectC && Math.abs(xC0) > 0.05) {
+          const stepsC = 64;
+          for (let i = 0; i <= stepsC; i++) {
+            const t = i / stepsC;
+            const zStep = { re: zMid.re, im: zMid.im + t * xC0 };
+            const gStep = zToGamma(zStep);
+            capArc.push({ u: gStep.u, v: gStep.v, z: zStep });
+          }
+        }
+
+        const gRaw = zToGamma(zAnt);
+        const gMid = zToGamma(zMid);
+        const gIn = zToGamma(zIn);
+
+        // RF Power, Efficiency & Stress Calculations (for delivered P_tx)
+        const rInSafe = Math.max(zIn.re, 0.05);
+        const iInRms = Math.sqrt(txPowerW / rInSafe);
+        const iCapRms = isDirectC ? 0.0 : iInRms;
+        const vCapRms = isDirectC ? 0.0 : iInRms * Math.abs(xC0);
+        const vCapPk = Math.SQRT2 * vCapRms;
+        const qCapVar = vCapRms * iCapRms;
+
+        const vAntRms = iInRms * C.abs(zMid);
+        const vAntPk = Math.SQRT2 * vAntRms;
+        const iCoilRms = useShuntL && zL0 ? vAntRms / C.abs(zL0) : 0.0;
+
+        // Matching Network Efficiency: P_ant / P_in
+        const pAnt = vAntRms * vAntRms * C.inv(zAnt).re;
+        const etaMatch = Math.min(1.0, Math.max(0.0, pAnt / txPowerW));
+        const matchEffPct = etaMatch * 100.0;
+
+        // Radiation Efficiency & Net EIRP (Model Mode)
+        const etaRad = vnaMode ? null : rRadImax / (rRadImax + rGnd);
+        const radEffPct = etaRad !== null ? etaRad * 100.0 : null;
+        const netEirpDbi = vnaMode
+          ? null
+          : dirDbi + 10.0 * Math.log10(etaRad) + 10.0 * Math.log10(Math.max(etaMatch, 1e-6)) + gIn.mismatchDb;
+
+        // 21-Point Band-Edge Sweep (Model Mode)
+        const sweep = [];
+        if (!vnaMode && fLow && fHigh && fHigh > fLow) {
+          const nPts = 21;
+          for (let i = 0; i < nPts; i++) {
+            const f = fLow + (i * (fHigh - fLow)) / (nPts - 1);
+            const wf = 2.0 * Math.PI * f * 1e6;
+            const pf = monopolePhysics(f, lengthM);
+            let zf = { re: pf.rRad + rGnd, im: pf.xAnt };
+            if (useShuntL && shuntLUh > 0) {
+              const xLf = wf * shuntLUh * 1e-6;
+              zf = C.par(zf, { re: xLf / qCoil, im: xLf });
+            }
+            if (!isDirectC) {
+              zf = { re: zf.re, im: zf.im - 1.0 / (wf * seriesCPf * 1e-12) };
+            }
+            sweep.push({ freq: f, z: zf, ...zToGamma(zf) });
+          }
+        }
+
+        const rPar = (zAnt.re * zAnt.re + zAnt.im * zAnt.im) / zAnt.re;
+
+        return {
+          freqMhz, fLow, fHigh, lengthM, rGnd, vnaMode,
+          useShuntL, shuntLUh, isDirectC, seriesCPf, txPowerW,
+          hElec, rRad, rRadImax, dirDbi, rPar,
+          zAnt, zMid, zIn, xC0, xL0: zL0 ? zL0.im : 0,
+          gRaw, gMid, gIn,
+          shuntArc, capArc, sweep,
+          swrLow: sweep.length ? sweep[0].swr : null,
+          swrHigh: sweep.length ? sweep[sweep.length - 1].swr : null,
+          etaRad, radEffPct, etaMatch, matchEffPct, netEirpDbi,
+          vCapPk, iCapRms, qCapVar, iCoilRms, vAntPk
+        };
+      }
+
+      /**
+       * Exact Topology Auto-Tuner (including finite-Q refinement)
+       */
+      function solveOptimalMatch(opts) {
+        const w = 2.0 * Math.PI * opts.freqMhz * 1e6;
+        let zAnt;
+        if (opts.vnaMode) {
+          zAnt = { re: Math.max(opts.vnaR, 0.5), im: opts.vnaX };
+        } else {
+          const p = monopolePhysics(opts.freqMhz, opts.lengthM);
+          zAnt = { re: p.rRad + opts.rGnd, im: p.xAnt };
+        }
+
+        if (!opts.useShuntL) {
+          // 40m Series-C Only mode: cancel +jX_ant
+          if (zAnt.im <= 0.5) return { directC: true, seriesCPf: opts.seriesCPf, shuntLUh: opts.shuntLUh };
+          const cIdeal = (1.0 / (w * zAnt.im)) * 1e12;
+          return { directC: false, seriesCPf: Math.max(15, Math.min(1500, cIdeal)), shuntLUh: opts.shuntLUh };
+        }
+
+        // Topology: Shunt L + Series C (works whenever R_p > 50 Ω)
+        const r = zAnt.re, x = zAnt.im;
+        const g = r / (r * r + x * x);
+        const bAnt = -x / (r * r + x * x);
+        const rP = 1.0 / g;
+
+        if (rP <= Z0 + 0.5) {
+          return { directC: false, seriesCPf: opts.seriesCPf, shuntLUh: opts.shuntLUh, impossible: true };
+        }
+
+        const qm = Math.sqrt(rP / Z0 - 1.0);
+        const bL = bAnt + qm / rP;
+        if (bL <= 0) {
+          return { directC: false, seriesCPf: opts.seriesCPf, shuntLUh: opts.shuntLUh, impossible: true };
+        }
+
+        let lOpt = (1.0 / (w * bL)) * 1e6;
+        let cOpt = (1.0 / (w * Z0 * qm)) * 1e12;
+
+        // 2-pass finite-Q local refinement to nail exact 1.00:1 SWR with Q_u = 300
+        for (let iter = 0; iter < 3; iter++) {
+          const xL = w * lOpt * 1e-6;
+          const zMid = C.par(zAnt, { re: xL / COIL_QU, im: xL });
+          // Adjust L slightly so Re(zMid) -> 50 Ω
+          const scale = Math.sqrt(zMid.re / Z0);
+          lOpt = lOpt / (1.0 + 0.35 * (scale - 1.0));
+          const xL2 = w * lOpt * 1e-6;
+          const zMid2 = C.par(zAnt, { re: xL2 / COIL_QU, im: xL2 });
+          if (zMid2.im > 1.0) {
+            cOpt = (1.0 / (w * zMid2.im)) * 1e12;
+          }
+        }
+
+        return {
+          directC: false,
+          shuntLUh: Math.max(0.50, Math.min(3.00, Number(lOpt.toFixed(2)))),
+          seriesCPf: Math.max(15, Math.min(1500, Number(cOpt.toFixed(2))))
+        };
+      }
+
+      /* =====================================================================
+         3. CRISP VECTOR SVG SMITH CHART ENGINE (IMPEDANCE + ADMITTANCE GRID)
+         ===================================================================== */
+      let _uid = 0;
+
+      function fmtZ(z) {
+        const s = z.im >= 0 ? "+" : "−";
+        return `${z.re.toFixed(1)} ${s} j${Math.abs(z.im).toFixed(1)} Ω`;
+      }
+
+      function smithGridMarkup(clipId, cx, cy, R, showAdmittance, isCompact) {
+        const rVals = [0.2, 0.5, 1.0, 2.0, 5.0];
+        const xVals = [0.2, 0.5, 1.0, 2.0, 5.0];
+        let out = "";
+
+        // Bright white high-contrast chart face
+        out += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffffff" stroke="#0f172a" stroke-width="1.75"/>`;
+        out += `<g clip-path="url(#${clipId})">`;
+
+        // OPTIONAL ADMITTANCE (G/B) GRID — subtle teal circles mirrored horizontally
+        if (showAdmittance) {
+          out += `<g opacity="0.34">`;
+          // Constant-susceptance arcs (±jb): center (cx - R, cy + R/b), radius R/|b|
+          [0.5, 1.0, 2.0].forEach(bv => {
+            const rad = R / bv;
+            const xC = cx - R;
+            out += `<circle cx="${xC.toFixed(2)}" cy="${(cy + rad).toFixed(2)}" r="${rad.toFixed(2)}" fill="none" stroke="#0d9488" stroke-width="0.9" stroke-dasharray="2.5,2.5"/>`;
+            out += `<circle cx="${xC.toFixed(2)}" cy="${(cy - rad).toFixed(2)}" r="${rad.toFixed(2)}" fill="none" stroke="#0d9488" stroke-width="0.9" stroke-dasharray="2.5,2.5"/>`;
+          });
+          // Constant-conductance circles (g): center (cx - R*g/(1+g), cy), radius R/(1+g)
+          [0.2, 0.5, 1.0, 2.0].forEach(gv => {
+            const rad = R / (1.0 + gv);
+            const xC = cx - (R * gv) / (1.0 + gv);
+            const sw = gv === 1.0 ? 1.25 : 0.9;
+            out += `<circle cx="${xC.toFixed(2)}" cy="${cy}" r="${rad.toFixed(2)}" fill="none" stroke="#0d9488" stroke-width="${sw}" stroke-dasharray="${gv === 1.0 ? "4,2.5" : "2.5,2.5"}"/>`;
+          });
+          out += `</g>`;
+        }
+
+        // IMPEDANCE CONSTANT-REACTANCE ARCS (+jX and -jX)
+        xVals.forEach(xv => {
+          const rad = R / xv;
+          const xC = cx + R;
+          const isUnit = xv === 1.0;
+          out += `<circle cx="${xC.toFixed(2)}" cy="${(cy - rad).toFixed(2)}" r="${rad.toFixed(2)}" fill="none" stroke="${isUnit ? "#cbd5e1" : "#e2e8f0"}" stroke-width="${isUnit ? 1.15 : 0.85}"/>`;
+          out += `<circle cx="${xC.toFixed(2)}" cy="${(cy + rad).toFixed(2)}" r="${rad.toFixed(2)}" fill="none" stroke="${isUnit ? "#cbd5e1" : "#e2e8f0"}" stroke-width="${isUnit ? 1.15 : 0.85}"/>`;
+        });
+
+        // IMPEDANCE CONSTANT-RESISTANCE CIRCLES (r = 0.2, 0.5, 1.0, 2.0, 5.0)
+        rVals.forEach(rv => {
+          const rad = R / (1.0 + rv);
+          const xC = cx + (R * rv) / (1.0 + rv);
+          const isUnit = rv === 1.0;
+          out += `<circle cx="${xC.toFixed(2)}" cy="${cy}" r="${rad.toFixed(2)}" fill="none" stroke="${isUnit ? "#334155" : "#cbd5e1"}" stroke-width="${isUnit ? 1.75 : 0.95}" opacity="${isUnit ? 0.82 : 0.9}"/>`;
+        });
+
+        // Real Axis (X = 0)
+        out += `<line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="#475569" stroke-width="1.25"/>`;
+
+        // SWR Reference Circles: 1.5:1 (|Γ|=0.20) & 2.0:1 (|Γ|=1/3)
+        const r15 = R * 0.20;
+        const r20 = R / 3.0;
+        out += `<circle cx="${cx}" cy="${cy}" r="${r15.toFixed(2)}" fill="none" stroke="#2563eb" stroke-width="1.15" stroke-dasharray="3.5,3" opacity="0.65"/>`;
+        out += `<circle cx="${cx}" cy="${cy}" r="${r20.toFixed(2)}" fill="none" stroke="#d97706" stroke-width="1.25" stroke-dasharray="5,3.5" opacity="0.72"/>`;
+
+        // Normalized Resistance Labels (0.2, 0.5, 2.0, 5.0) along Real Axis
+        const fsR = isCompact ? 8.4 : 9.4;
+        [0.2, 0.5, 2.0, 5.0].forEach(rv => {
+          const u = (rv - 1.0) / (rv + 1.0);
+          const px = cx + R * u;
+          out += `<text x="${(px + 2).toFixed(1)}" y="${(cy + 10.5).toFixed(1)}" font-family="ui-monospace,monospace" font-size="${fsR}" fill="#475569" font-weight="700">${rv}</text>`;
+        });
+
+        // SWR Circle Labels (bottom-left)
+        const a15 = (224 * Math.PI) / 180;
+        const a20 = (232 * Math.PI) / 180;
+        out += `<text x="${(cx + r15 * Math.cos(a15) - 3).toFixed(1)}" y="${(cy - r15 * Math.sin(a15) + 9).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="${isCompact ? 7.8 : 8.8}" fill="#1d4ed8" font-weight="800">1.5:1</text>`;
+        out += `<text x="${(cx + r20 * Math.cos(a20) - 3).toFixed(1)}" y="${(cy - r20 * Math.sin(a20) + 10).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="${isCompact ? 7.8 : 8.8}" fill="#b45309" font-weight="800">2.0:1</text>`;
+
+        out += `</g>`;
+
+        // Re-stroke outer unit circle cleanly
+        out += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#0f172a" stroke-width="1.75"/>`;
+
+        // Center 50 Ω Bullseye
+        out += `<circle cx="${cx}" cy="${cy}" r="2.7" fill="#0f172a"/>`;
+        out += `<text x="${(cx - 5).toFixed(1)}" y="${(cy + 13).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="${isCompact ? 9.0 : 10.0}" fill="#0f172a" font-weight="800">50 Ω</text>`;
+
+        // Rim Reactance Labels (±j0.5, ±j1.0, ±j2.0)
+        [0.5, 1.0, 2.0].forEach(xv => {
+          const u = (xv * xv - 1) / (xv * xv + 1);
+          const v = (2 * xv) / (xv * xv + 1);
+          const px = cx + (R + 12) * u;
+          const pyTop = cy - (R + 10) * v;
+          const pyBot = cy + (R + 13) * v;
+          const anchor = u < -0.15 ? "end" : (u > 0.15 ? "start" : "middle");
+          const lbl = xv.toFixed(xv === 0.5 ? 1 : 1);
+          out += `<text x="${px.toFixed(1)}" y="${pyTop.toFixed(1)}" text-anchor="${anchor}" font-family="ui-monospace,monospace" font-size="${isCompact ? 8.4 : 9.4}" fill="#475569" font-weight="700">+j${lbl}</text>`;
+          out += `<text x="${px.toFixed(1)}" y="${pyBot.toFixed(1)}" text-anchor="${anchor}" font-family="ui-monospace,monospace" font-size="${isCompact ? 8.4 : 9.4}" fill="#475569" font-weight="700">−j${lbl}</text>`;
+        });
+
+        // Cardinal Labels
+        const fsCard = isCompact ? 9.2 : 10.2;
+        out += `<text x="${(cx - R - 5).toFixed(1)}" y="${(cy - 6).toFixed(1)}" text-anchor="start" font-family="sans-serif" font-size="${fsCard}" fill="#0f172a" font-weight="800">Short</text>`;
+        out += `<text x="${(cx - R - 5).toFixed(1)}" y="${(cy + 12).toFixed(1)}" text-anchor="start" font-family="ui-monospace,monospace" font-size="${fsCard - 0.8}" fill="#64748b" font-weight="700">(0 Ω)</text>`;
+
+        out += `<text x="${(cx + R + 5).toFixed(1)}" y="${(cy - 6).toFixed(1)}" text-anchor="end" font-family="sans-serif" font-size="${fsCard}" fill="#0f172a" font-weight="800">Open</text>`;
+        out += `<text x="${(cx + R + 5).toFixed(1)}" y="${(cy + 12).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="${fsCard - 0.8}" fill="#64748b" font-weight="700">(∞)</text>`;
+
+        out += `<text x="${cx}" y="${(cy - R - 10).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="${fsCard}" fill="#b45309" font-weight="100" letter-spacing="0.06em">INDUCTIVE (+jX)</text>`;
+        out += `<text x="${cx}" y="${(cy + R + 20).toFixed(1)}" text-anchor="middle" font-family="sans-serif" font-size="${fsCard}" fill="#0369a1" font-weight="100" letter-spacing="0.06em">CAPACITIVE (−jX)</text>`;
+
+        if (showAdmittance) {
+          out += `<text x="${(cx - R + 6).toFixed(1)}" y="${(cy - R + 11).toFixed(1)}" text-anchor="start" font-family="ui-monospace,monospace" font-size="8.2" fill="#0f766e" font-weight="800">G/B Grid ON</text>`;
+        }
+
+        return out;
+      }
+
+      /**
+       * Renders a Smith Chart SVG supporting single-trace, 3-ground compare, or 7-antenna overlay
+       */
+      function renderSmithSVG(traces, options = {}) {
+        const uid = ++_uid;
+        const W = 424;
+        const H = 418;
+        const cx = 212;
+        const cy = 209;
+        const R = 160;
+        const clipId = `scClip_${uid}`;
+        const toXY = (u, v) => [cx + R * u, cy - R * v];
+
+        const palette = {
+          Red:     "#dc2626",
+          Teal:    "#0d9488",
+          Blue:    "#2563eb",
+          Purple:  "#7c3aed",
+          Sky:     "#0284c7",
+          Emerald: "#059669",
+          Amber:   "#d97706"
+        };
+
+        let defs = `<defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>`;
+        Object.entries(palette).forEach(([k, col]) => {
+          defs += `<marker id="arr_${k}_${uid}" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${col}"/>
+          </marker>`;
+        });
+        defs += `</defs>`;
+
+        const cls = options.large ? "smith-svg smith-svg-large" : (options.topo3 ? "smith-svg smith-svg-topo3" : "smith-svg");
+        let svg = `<svg class="${cls}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+        svg += defs;
+        svg += smithGridMarkup(clipId, cx, cy, R, state.showAdmittance, Boolean(options.compact));
+
+        const isMulti = traces.length > 1;
+
+        traces.forEach(tr => {
+          const ev = tr.ev;
+          const opacity = tr.opacity !== undefined ? tr.opacity : 1.0;
+          const step1Col = tr.step1Color || "#0d9488";
+          const step1Arr = tr.step1Arrow || "Teal";
+          const step2Col = tr.step2Color || "#dc2626";
+          const step2Arr = tr.step2Arrow || "Red";
+          const sweepCol = tr.sweepColor || "#059669";
+          const rawCol   = tr.rawColor   || "#d97706";
+          const labelTag = tr.label || `${ev.freqMhz.toFixed(2)} MHz`;
+
+          svg += `<g opacity="${opacity}">`;
+
+          // 1. STEP 1 ARC: Shunt L (Constant-G Circle)
+          if (ev.useShuntL && ev.shuntArc.length > 1) {
+            let d1 = "";
+            ev.shuntArc.forEach((pt, idx) => {
+              const [px, py] = toXY(pt.u, pt.v);
+              d1 += (idx === 0 ? "M" : "L") + `${px.toFixed(2)},${py.toFixed(2)} `;
+            });
+            svg += `<path d="${d1}" fill="none" stroke="${step1Col}" stroke-width="${isMulti ? 2.4 : 3.2}" stroke-linecap="round" marker-end="url(#arr_${step1Arr}_${uid})"/>`;
+          }
+
+          // 2. STEP 2 ARC: Series C (Constant-R Circle)
+          if (!ev.isDirectC && ev.capArc.length > 1) {
+            let d2 = "";
+            ev.capArc.forEach((pt, idx) => {
+              const [px, py] = toXY(pt.u, pt.v);
+              d2 += (idx === 0 ? "M" : "L") + `${px.toFixed(2)},${py.toFixed(2)} `;
+            });
+            svg += `<path d="${d2}" fill="none" stroke="${step2Col}" stroke-width="${isMulti ? 2.4 : 3.2}" stroke-linecap="round" marker-end="url(#arr_${step2Arr}_${uid})"/>`;
+          }
+
+          // 3. BAND-EDGE SWEEP ARC (21 points)
+          if (ev.sweep.length > 1) {
+            let sd = "";
+            ev.sweep.forEach((pt, idx) => {
+              const [sx, sy] = toXY(pt.u, pt.v);
+              sd += (idx === 0 ? "M" : "L") + `${sx.toFixed(2)},${sy.toFixed(2)} `;
+            });
+            svg += `<path d="${sd}" fill="none" stroke="${sweepCol}" stroke-width="${isMulti ? 2.6 : 3.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+            const pLo = ev.sweep[0];
+            const pHi = ev.sweep[ev.sweep.length - 1];
+            const [xLo, yLo] = toXY(pLo.u, pLo.v);
+            const [xHi, yHi] = toXY(pHi.u, pHi.v);
+
+            const ttLo = encodeURIComponent(JSON.stringify({
+              title: `${labelTag} — Low Edge (${pLo.freq.toFixed(3)} MHz)`,
+              lines: [
+                `Z_in = ${fmtZ(pLo.z)}`,
+                `SWR  = ${pLo.swr.toFixed(2)}:1 (RL ${pLo.rlDb.toFixed(1)} dB)`,
+                `|Γ|  = ${pLo.mag.toFixed(3)} ∠ ${pLo.angDeg.toFixed(1)}°`
+              ]
+            }));
+            const ttHi = encodeURIComponent(JSON.stringify({
+              title: `${labelTag} — High Edge (${pHi.freq.toFixed(3)} MHz)`,
+              lines: [
+                `Z_in = ${fmtZ(pHi.z)}`,
+                `SWR  = ${pHi.swr.toFixed(2)}:1 (RL ${pHi.rlDb.toFixed(1)} dB)`,
+                `|Γ|  = ${pHi.mag.toFixed(3)} ∠ ${pHi.angDeg.toFixed(1)}°`
+              ]
+            }));
+
+            svg += `<circle class="hover-target" data-tt="${ttLo}" cx="${xLo.toFixed(1)}" cy="${yLo.toFixed(1)}" r="${isMulti ? 3.4 : 4.2}" fill="#ffffff" stroke="${sweepCol}" stroke-width="2"/>`;
+            svg += `<circle class="hover-target" data-tt="${ttHi}" cx="${xHi.toFixed(1)}" cy="${yHi.toFixed(1)}" r="${isMulti ? 3.4 : 4.2}" fill="${sweepCol}" stroke="#ffffff" stroke-width="1.3"/>`;
+
+            // Frequency edge micro-labels in single-trace view
+            if (!isMulti && !options.suppressCallouts) {
+              const loTxt = pLo.freq < 10 ? pLo.freq.toFixed(1) : pLo.freq.toFixed(2);
+              const hiTxt = pHi.freq < 10 ? pHi.freq.toFixed(1) : pHi.freq.toFixed(2);
+              const dx = xLo > cx + 22 ? 7 : -7;
+              const anc = dx > 0 ? "start" : "end";
+              svg += `<text x="${(xLo + dx).toFixed(1)}" y="${(yLo + 11).toFixed(1)}" text-anchor="${anc}" font-family="ui-monospace,monospace" font-size="8.8" font-weight="800" fill="${sweepCol}" stroke="#ffffff" stroke-width="3" paint-order="stroke">${loTxt}</text>`;
+              svg += `<text x="${(xHi + dx).toFixed(1)}" y="${(yHi - 6).toFixed(1)}" text-anchor="${anc}" font-family="ui-monospace,monospace" font-size="8.8" font-weight="800" fill="${sweepCol}" stroke="#ffffff" stroke-width="3" paint-order="stroke">${hiTxt}</text>`;
+            }
+          }
+
+          // 4. MARKER: RAW Z_ant (Hollow Circle)
+          const [rx, ry] = toXY(ev.gRaw.u, ev.gRaw.v);
+          const ttRaw = encodeURIComponent(JSON.stringify({
+            title: `${labelTag} — Raw Z_ant (${ev.freqMhz.toFixed(3)} MHz)`,
+            lines: [
+              `Z_ant = ${fmtZ(ev.zAnt)}`,
+              `R_p   = ${ev.rPar.toFixed(0)} Ω | R_gnd = ${ev.vnaMode ? "VNA" : ev.rGnd + " Ω"}`,
+              `SWR   = ${ev.gRaw.swr.toFixed(2)}:1 (unmatched)`,
+              `|Γ|   = ${ev.gRaw.mag.toFixed(3)} ∠ ${ev.gRaw.angDeg.toFixed(1)}°`
+            ]
+          }));
+          svg += `<circle class="hover-target" data-tt="${ttRaw}" cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="${isMulti ? 4.8 : 5.8}" fill="#ffffff" stroke="${rawCol}" stroke-width="2.6"/>`;
+
+          // 5. MARKER: INTERMEDIATE POST-SHUNT-L NODE (Diamond — Topology)
+          if (ev.useShuntL) {
+            const [dx, dy] = toXY(ev.gMid.u, ev.gMid.v);
+            const sz = isMulti ? 5.2 : 6.4;
+            const ttMid = encodeURIComponent(JSON.stringify({
+              title: `${labelTag} — After Step 1 Shunt L (${ev.shuntLUh.toFixed(2)} µH)`,
+              lines: [
+                `Z_mid = ${fmtZ(ev.zMid)}`,
+                `X_L   = +j${ev.xL0.toFixed(1)} Ω (Q_u = ${COIL_QU})`,
+                `SWR   = ${ev.gMid.swr.toFixed(2)}:1`,
+                `|Γ|   = ${ev.gMid.mag.toFixed(3)} ∠ ${ev.gMid.angDeg.toFixed(1)}°`
+              ]
+            }));
+            svg += `<polygon class="hover-target" data-tt="${ttMid}" points="${dx.toFixed(1)},${(dy - sz).toFixed(1)} ${(dx + sz).toFixed(1)},${dy.toFixed(1)} ${dx.toFixed(1)},${(dy + sz).toFixed(1)} ${(dx - sz).toFixed(1)},${dy.toFixed(1)}" fill="${step1Col}" stroke="#0f172a" stroke-width="1.4"/>`;
+          }
+
+          // 6. MARKER: FINAL MATCHED Z_in (Solid Bullseye Dot)
+          const [mx, my] = toXY(ev.gIn.u, ev.gIn.v);
+          const ttIn = encodeURIComponent(JSON.stringify({
+            title: `${labelTag} — Final Matched Z_in (${ev.freqMhz.toFixed(3)} MHz)`,
+            lines: [
+              `Z_in  = ${fmtZ(ev.zIn)}`,
+              `SWR   = ${ev.gIn.swr.toFixed(2)}:1 (RL ${ev.gIn.rlDb.toFixed(1)} dB)`,
+              `Match = ${ev.useShuntL ? "L=" + ev.shuntLUh.toFixed(2) + "µH, " : ""}${ev.isDirectC ? "Direct C" : "C=" + ev.seriesCPf.toFixed(1) + "pF"}`,
+              ev.netEirpDbi !== null
+                ? `Eff   = ${ev.matchEffPct.toFixed(1)}% net | EIRP ${ev.netEirpDbi >= 0 ? "+" : ""}${ev.netEirpDbi.toFixed(2)} dBi`
+                : `Match Eff = ${ev.matchEffPct.toFixed(1)}%`
+            ]
+          }));
+          svg += `<circle class="hover-target" data-tt="${ttIn}" cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${isMulti ? 4.5 : 5.6}" fill="${step2Col}" stroke="#0f172a" stroke-width="1.6"/>`;
+          svg += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="1.8" fill="#ffffff" pointer-events="none"/>`;
+
+          // 7. CLEAN VECTOR CALLOUTS (Single-trace mode only)
+          if (!isMulti && !options.suppressCallouts) {
+            if (ev.useShuntL) {
+              // Raw Z_ant label (lower-right -> place cleanly inside lower-right quadrant)
+              svg += `<text x="${Math.min(352, rx - 10).toFixed(1)}" y="${Math.min(346, ry + 18).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.2" font-weight="800" fill="#92400e" stroke="#ffffff" stroke-width="3.6" paint-order="stroke">Raw ${fmtZ(ev.zAnt)}</text>`;
+
+              // Post-L diamond label (upper-right)
+              const [dx, dy] = toXY(ev.gMid.u, ev.gMid.v);
+              svg += `<text x="${Math.min(350, dx - 11).toFixed(1)}" y="${Math.max(46, dy - 12).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.2" font-weight="800" fill="#0f766e" stroke="#ffffff" stroke-width="3.6" paint-order="stroke">Post-L ${fmtZ(ev.zMid)}</text>`;
+
+              // Step 1 label on right side of constant-G arc
+              svg += `<text x="${(cx + R - 18).toFixed(1)}" y="${(cy - 10).toFixed(1)}" text-anchor="end" font-family="sans-serif" font-size="8.6" font-weight="800" fill="#0f766e" stroke="#ffffff" stroke-width="3.4" paint-order="stroke">① Shunt L (${ev.shuntLUh.toFixed(2)}µH)</text>`;
+
+              // Step 2 label along r=1 crimson arc
+              if (ev.capArc.length > 6) {
+                const midC = ev.capArc[Math.floor(ev.capArc.length * 0.55)];
+                const [cmx, cmy] = toXY(midC.u, midC.v);
+                svg += `<text x="${(cmx - 10).toFixed(1)}" y="${(cmy - 6).toFixed(1)}" text-anchor="end" font-family="sans-serif" font-size="8.8" font-weight="800" fill="#b91c1c" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">② Series C (${ev.seriesCPf.toFixed(1)}pF)</text>`;
+              }
+            } else {
+              // 40m Series-C Only Callouts
+              const tx = Math.max(95, Math.min(356, rx - 10));
+              const ty = Math.max(46, Math.min(354, ry - 16));
+              svg += `<line x1="${rx.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(tx + 2).toFixed(1)}" y2="${(ty + 3).toFixed(1)}" stroke="#b45309" stroke-width="1" stroke-dasharray="2,2"/>`;
+              svg += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.4" font-weight="800" fill="#92400e" stroke="#ffffff" stroke-width="3.6" paint-order="stroke">${fmtZ(ev.zAnt)}</text>`;
+
+              if (ev.isDirectC) {
+                svg += `<text x="${(mx + 10).toFixed(1)}" y="${(my - 14).toFixed(1)}" text-anchor="start" font-family="sans-serif" font-size="9.4" font-weight="800" fill="#047857" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">Direct Feed</text>`;
+              } else if (ev.capArc.length > 4) {
+                const mid = ev.capArc[Math.floor(ev.capArc.length * 0.52)];
+                const [amx, amy] = toXY(mid.u, mid.v);
+                const cxLbl = Math.max(106, Math.min(342, amx - 10));
+                const cyLbl = ev.zAnt.im < 60 ? amy - 10 : amy + 15;
+                svg += `<text x="${cxLbl.toFixed(1)}" y="${cyLbl.toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.2" font-weight="800" fill="${step2Col}" stroke="#ffffff" stroke-width="3.6" paint-order="stroke">−j${Math.abs(ev.xC0).toFixed(0)}Ω (${ev.seriesCPf.toFixed(1)}pF)</text>`;
+              }
+            }
+          }
+
+          svg += `</g>`;
+        });
+
+        // Compact 3-ground legend key when Compare All 3 Grounds is active
+        if (options.showGroundKey) {
+          svg += `<g font-family="ui-monospace,monospace" font-size="8.8" font-weight="700">
+            <rect x="8" y="346" width="96" height="52" rx="6" fill="rgba(255,255,255,0.94)" stroke="#cbd5e1" stroke-width="1"/>
+            <circle cx="19" cy="359" r="3.4" fill="#2563eb"/><text x="27" y="362" fill="#1e3a8a">5 Ω Radials</text>
+            <circle cx="19" cy="373" r="3.4" fill="#dc2626"/><text x="27" y="376" fill="#991b1b">15 Ω Hill</text>
+            <circle cx="19" cy="387" r="3.4" fill="#7c3aed"/><text x="27" y="390" fill="#5b21b6">30 Ω Rock</text>
+          </g>`;
+        }
+
+        svg += `</svg>`;
+        return svg;
+      }
+
+      /**
+       * Compact inline Topology Schematic SVG (for 17m & 20m cards)
+       */
+      function topo3InlineSchematicSVG(ant) {
+        return `
+          <svg viewBox="0 0 290 96" width="100%" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+            <!-- Coax In -->
+            <text x="4" y="25" font-family="ui-monospace,monospace" font-size="9" font-weight="800" fill="#0f172a">SO-239</text>
+            <text x="4" y="36" font-family="ui-monospace,monospace" font-size="8" font-weight="700" fill="#64748b">50 Ω In</text>
+            <line x1="46" y1="28" x2="88" y2="28" stroke="#dc2626" stroke-width="2.2"/>
+
+            <!-- Series KCO-13 Cap -->
+            <line x1="88" y1="17" x2="88" y2="39" stroke="#dc2626" stroke-width="2.6"/>
+            <line x1="97" y1="17" x2="97" y2="39" stroke="#dc2626" stroke-width="2.6"/>
+            <text x="92" y="11" text-anchor="middle" font-family="ui-monospace,monospace" font-size="8.6" font-weight="800" fill="#b91c1c">② C=${ant.seriesCPf.toFixed(2)} pF</text>
+
+            <!-- Hot line to Antenna -->
+            <line x1="97" y1="28" x2="232" y2="28" stroke="#dc2626" stroke-width="2.2"/>
+            <circle cx="164" cy="28" r="3.2" fill="#0f172a"/>
+
+            <!-- Antenna Symbol -->
+            <line x1="232" y1="28" x2="232" y2="8" stroke="#0f172a" stroke-width="2.2"/>
+            <polyline points="224,14 232,26 240,14" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="242" y="23" font-family="ui-monospace,monospace" font-size="8.6" font-weight="800" fill="#0f172a">${ant.lengthM.toFixed(2)}m</text>
+            <text x="242" y="34" font-family="ui-monospace,monospace" font-size="7.8" font-weight="700" fill="#64748b">5/8λ Vert</text>
+
+            <!-- Shunt Coil L to Ground -->
+            <path d="M 164 28 L 164 38 C 173 38, 173 45, 164 45 C 173 45, 173 52, 164 52 C 173 52, 173 59, 164 59 C 173 59, 173 66, 164 66 L 164 78" fill="none" stroke="#0d9488" stroke-width="2.3"/>
+            <text x="176" y="50" font-family="ui-monospace,monospace" font-size="8.6" font-weight="800" fill="#0f766e">① L=${ant.shuntLUh.toFixed(2)} µH</text>
+            <text x="176" y="61" font-family="sans-serif" font-size="7.6" font-weight="700" fill="#0f766e">(Tap Clip / DC Bleed)</text>
+
+            <!-- Ground / Radials Bus -->
+            <line x1="46" y1="78" x2="236" y2="78" stroke="#334155" stroke-width="2.2"/>
+            <circle cx="164" cy="78" r="3" fill="#334155"/>
+            <text x="4" y="81" font-family="ui-monospace,monospace" font-size="8.2" font-weight="700" fill="#475569">Shield</text>
+            <text x="240" y="81" font-family="ui-monospace,monospace" font-size="8.2" font-weight="800" fill="#334155">Radials</text>
+          </svg>`;
+      }
+
+      /* =====================================================================
+         4. TAB 1 RENDERER: COMPLETE FIELD ATLAS (GROUP A + GROUP B)
+         ===================================================================== */
+      function renderTab1() {
+        const isAll = state.groundMode === "all";
+        const activeGnd = isAll ? 15 : Number(state.groundMode);
+
+        // --- GROUP A: 17m & 20m 5/8-Wave Topology ---
+        const groupA = ANTENNAS.filter(a => a.group === "A");
+        let htmlA = "";
+
+        groupA.forEach(ant => {
+          const ev5  = evaluateNetwork({ ...ant, rGnd: 5 });
+          const ev15 = evaluateNetwork({ ...ant, rGnd: 15 });
+          const ev30 = evaluateNetwork({ ...ant, rGnd: 30 });
+          const evCur = activeGnd === 5 ? ev5 : (activeGnd === 30 ? ev30 : ev15);
+
+          let traces;
+          if (isAll) {
+            traces = [
+              { ev: ev5,  step1Color: "#2563eb", step1Arrow: "Blue",   step2Color: "#2563eb", step2Arrow: "Blue",   sweepColor: "#2563eb", rawColor: "#2563eb", label: `${ant.band} (5 Ω)` },
+              { ev: ev15, step1Color: "#dc2626", step1Arrow: "Red",    step2Color: "#dc2626", step2Arrow: "Red",    sweepColor: "#dc2626", rawColor: "#dc2626", label: `${ant.band} (15 Ω)` },
+              { ev: ev30, step1Color: "#7c3aed", step1Arrow: "Purple", step2Color: "#7c3aed", step2Arrow: "Purple", sweepColor: "#7c3aed", rawColor: "#7c3aed", label: `${ant.band} (30 Ω)` }
+            ];
+          } else {
+            traces = [{
+              ev: evCur,
+              step1Color: "#0d9488", step1Arrow: "Teal",
+              step2Color: "#dc2626", step2Arrow: "Red",
+              sweepColor: "#d97706", rawColor: "#d97706",
+              label: `${ant.band} 5/8λ (${activeGnd} Ω)`
+            }];
+          }
+
+          const svgStr = renderSmithSVG(traces, { topo3: true, showGroundKey: isAll });
+
+          htmlA += `
+            <article class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <span class="card-title">${ant.title} — ${ant.freqMhz.toFixed(3)} MHz</span>
+                  <span class="card-sub">L = ${ant.lengthM.toFixed(2)} m (${evCur.hElec.toFixed(3)}λ)</span>
+                </div>
+                <div class="header-right-tools">
+                  <span class="role-badge ${ant.badgeClass}">${ant.badgeText}</span>
+                  <button class="sandbox-jump-btn" data-jump="${ant.id}">Send to Sandbox →</button>
+                </div>
+              </div>
+
+              <div class="topo3-card-body">
+                <div class="chart-stage">${svgStr}</div>
+                <div class="topo3-side-panel">
+                  <div class="inline-schem-box">
+                    <div class="inline-schem-title">Topology High-Pass L-Match</div>
+                    ${topo3InlineSchematicSVG(ant)}
+                  </div>
+
+                  <div class="step-ladder">
+                    <div class="step-row">
+                      <span class="sr-k">○ Raw Feedpoint (R_gnd = ${activeGnd} Ω)</span>
+                      <span class="sr-v">${fmtZ(evCur.zAnt)} <span style="color:var(--text-muted);font-weight:600;">(R_p=${evCur.rPar.toFixed(0)}Ω)</span></span>
+                    </div>
+                    <div class="step-row step1">
+                      <span class="sr-k">◆ After Step 1 Shunt L (${ant.shuntLUh.toFixed(2)} µH)</span>
+                      <span class="sr-v" style="color:var(--teal-dark);">${fmtZ(evCur.zMid)}</span>
+                    </div>
+                    <div class="step-row step2">
+                      <span class="sr-k">● After Step 2 Series C (${ant.seriesCPf.toFixed(2)} pF)</span>
+                      <span class="sr-v" style="color:var(--crimson);">${fmtZ(evCur.zIn)} → SWR ${evCur.gIn.swr.toFixed(2)}:1</span>
+                    </div>
+                  </div>
+
+                  <div class="hw-callout">
+                    <div><strong>KCO-13 Cap:</strong> ${ant.kcoText}</div>
+                    <div><span class="teal-hi">Shunt Coil:</span> ${ant.coilText}</div>
+                  </div>
+
+                  <table class="compare-mini-table" style="border:1px solid var(--border-light);border-radius:7px;overflow:hidden;">
+                    <thead>
+                      <tr><th>Ground</th><th>Center SWR</th><th>Band Edges</th><th>Net EIRP</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr style="${activeGnd===5 && !isAll ? 'background:#eff6ff;font-weight:800;' : ''}">
+                        <td><span class="dot dot-blue" style="margin-right:4px;"></span>5 Ω</td>
+                        <td>${ev5.gIn.swr.toFixed(2)}:1</td>
+                        <td>${ev5.swrLow.toFixed(2)} / ${ev5.swrHigh.toFixed(2)}</td>
+                        <td>+${ev5.netEirpDbi.toFixed(2)} dBi</td>
+                      </tr>
+                      <tr style="${activeGnd===15 && !isAll ? 'background:#fef2f2;font-weight:800;' : ''}">
+                        <td><span class="dot dot-red" style="margin-right:4px;"></span>15 Ω</td>
+                        <td>${ev15.gIn.swr.toFixed(2)}:1</td>
+                        <td>${ev15.swrLow.toFixed(2)} / ${ev15.swrHigh.toFixed(2)}</td>
+                        <td>+${ev15.netEirpDbi.toFixed(2)} dBi</td>
+                      </tr>
+                      <tr style="${activeGnd===30 && !isAll ? 'background:#f5f3ff;font-weight:800;' : ''}">
+                        <td><span class="dot dot-purple" style="margin-right:4px;"></span>30 Ω</td>
+                        <td>${ev30.gIn.swr.toFixed(2)}:1</td>
+                        <td>${ev30.swrLow.toFixed(2)} / ${ev30.swrHigh.toFixed(2)}</td>
+                        <td>+${ev30.netEirpDbi.toFixed(2)} dBi</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="metrics-strip">
+                <div class="metric-cell">
+                  <span class="metric-k">Band Sweep (${ant.fLow.toFixed(2)}–${ant.fHigh.toFixed(2)})</span>
+                  <span class="metric-v accent-amber">${evCur.swrLow.toFixed(2)}:1 / ${evCur.swrHigh.toFixed(2)}:1</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-k">Network Eff (Q_u=300)</span>
+                  <span class="metric-v accent-teal">${evCur.matchEffPct.toFixed(1)}% (D=+${evCur.dirDbi.toFixed(2)} dBi)</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-k">100W Stress (Cap / Coil)</span>
+                  <span class="metric-v">${evCur.vCapPk.toFixed(0)} Vpk / ${evCur.iCoilRms.toFixed(2)} A</span>
+                </div>
+              </div>
+            </article>`;
+        });
+
+        document.getElementById("groupAContainer").innerHTML = htmlA;
+
+        // --- GROUP B: 5 Individual 40m Stretched 1/4-Wave Cards + Legend Card ---
+        const groupB = ANTENNAS.filter(a => a.group === "B");
+        let htmlB = "";
+
+        groupB.forEach(ant => {
+          const ev5  = evaluateNetwork({ ...ant, rGnd: 5 });
+          const ev15 = evaluateNetwork({ ...ant, rGnd: 15 });
+          const ev30 = evaluateNetwork({ ...ant, rGnd: 30 });
+          const evCur = activeGnd === 5 ? ev5 : (activeGnd === 30 ? ev30 : ev15);
+
+          let traces;
+          if (isAll) {
+            traces = [
+              { ev: ev5,  step2Color: "#2563eb", step2Arrow: "Blue",   sweepColor: "#2563eb", rawColor: "#2563eb", label: `40m ${ant.title} (5 Ω)` },
+              { ev: ev15, step2Color: "#dc2626", step2Arrow: "Red",    sweepColor: "#dc2626", rawColor: "#dc2626", label: `40m ${ant.title} (15 Ω)` },
+              { ev: ev30, step2Color: "#7c3aed", step2Arrow: "Purple", sweepColor: "#7c3aed", rawColor: "#7c3aed", label: `40m ${ant.title} (30 Ω)` }
+            ];
+          } else {
+            traces = [{
+              ev: evCur,
+              step2Color: "#dc2626", step2Arrow: "Red",
+              sweepColor: "#059669", rawColor: "#d97706",
+              label: `40m ${ant.title} (${activeGnd} Ω)`
+            }];
+          }
+
+          const svgStr = renderSmithSVG(traces, { compact: true, showGroundKey: isAll });
+
+          let footerHtml;
+          if (!isAll) {
+            const swrCls = evCur.gIn.swr <= 1.35 ? "accent-emerald" : (evCur.gIn.swr <= 1.75 ? "accent-amber" : "accent-red");
+            footerHtml = `
+              <div class="metrics-strip">
+                <div class="metric-cell">
+                  <span class="metric-k">Raw Z_ant</span>
+                  <span class="metric-v accent-amber">${fmtZ(evCur.zAnt)}</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-k">Series C</span>
+                  <span class="metric-v accent-red">${ant.directC ? "Direct Feed" : ant.seriesCPf.toFixed(1) + " pF"}</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-k">Center SWR</span>
+                  <span class="metric-v ${swrCls}">${evCur.gIn.swr.toFixed(2)}:1</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-k">7.0 / 7.2 SWR</span>
+                  <span class="metric-v">${evCur.swrLow.toFixed(2)} / ${evCur.swrHigh.toFixed(2)}</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-k">Rad Eff η</span>
+                  <span class="metric-v accent-blue">${evCur.radEffPct.toFixed(1)}%</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-k">Net EIRP</span>
+                  <span class="metric-v accent-emerald">+${evCur.netEirpDbi.toFixed(2)} dBi</span>
+                </div>
+              </div>
+              <div class="kco-mini-bar">KCO-13: ${ant.kcoText}</div>`;
+          } else {
+            footerHtml = `
+              <table class="compare-mini-table">
+                <thead>
+                  <tr><th>R_gnd</th><th>Series C</th><th>SWR</th><th>Eff η</th><th>Net EIRP</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="dot dot-blue" style="margin-right:4px;"></span>5 Ω</td><td>${ant.directC ? "Direct" : ant.seriesCPf + " pF"}</td><td>${ev5.gIn.swr.toFixed(2)}:1</td><td>${ev5.radEffPct.toFixed(0)}%</td><td><strong>+${ev5.netEirpDbi.toFixed(2)}</strong></td></tr>
+                  <tr><td><span class="dot dot-red" style="margin-right:4px;"></span>15 Ω</td><td>${ant.directC ? "Direct" : ant.seriesCPf + " pF"}</td><td>${ev15.gIn.swr.toFixed(2)}:1</td><td>${ev15.radEffPct.toFixed(0)}%</td><td><strong>+${ev15.netEirpDbi.toFixed(2)}</strong></td></tr>
+                  <tr><td><span class="dot dot-purple" style="margin-right:4px;"></span>30 Ω</td><td>${ant.directC ? "Direct" : ant.seriesCPf + " pF"}</td><td>${ev30.gIn.swr.toFixed(2)}:1</td><td>${ev30.radEffPct.toFixed(0)}%</td><td><strong>+${ev30.netEirpDbi.toFixed(2)}</strong></td></tr>
+                </tbody>
+              </table>
+              <div class="kco-mini-bar">KCO-13: ${ant.kcoText}</div>`;
+          }
+
+          htmlB += `
+            <article class="card">
+              <div class="card-header">
+                <div class="card-title-wrap">
+                  <span class="card-title">40m · ${ant.title}</span>
+                  <span class="card-sub">(${evCur.hElec.toFixed(3)}λ)</span>
+                </div>
+                <div class="header-right-tools">
+                  <span class="role-badge ${ant.badgeClass}">${ant.badgeText}</span>
+                  <button class="sandbox-jump-btn" data-jump="${ant.id}">Sandbox →</button>
+                </div>
+              </div>
+              <div class="chart-stage">${svgStr}</div>
+              ${footerHtml}
+            </article>`;
+        });
+
+        // 6th Card: Classroom Smith Chart Key & Topology Explanation
+        htmlB += `
+          <article class="card">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <span class="card-title">Smith Chart Key &amp; Physics</span>
+                <span class="card-sub">Lecture Reference</span>
+              </div>
+              <span class="role-badge badge-slate">All 7 Builds</span>
+            </div>
+            <div class="insight-body">
+              <div class="legend-grid">
+                <div class="legend-item">
+                  <span class="legend-swatch"><svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="#ffffff" stroke="#d97706" stroke-width="2.6"/></svg></span>
+                  <span><strong>Hollow Circle:</strong> Raw antenna Z_ant at f₀</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-swatch"><svg width="24" height="14"><line x1="2" y1="7" x2="17" y2="7" stroke="#0d9488" stroke-width="2.8"/><polygon points="15,3 22,7 15,11" fill="#0d9488"/></svg></span>
+                  <span><strong>Teal Arc + ◆ Diamond:</strong> Step 1 Shunt L rides <em>Constant-G</em></span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-swatch"><svg width="24" height="14"><line x1="2" y1="7" x2="17" y2="7" stroke="#dc2626" stroke-width="2.8"/><polygon points="15,3 22,7 15,11" fill="#dc2626"/></svg></span>
+                  <span><strong>Crimson Arc + ● Bullseye:</strong> Step 2 Series C rides <em>Constant-R</em></span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-swatch"><svg width="24" height="12"><line x1="2" y1="6" x2="22" y2="6" stroke="#059669" stroke-width="3"/><circle cx="3" cy="6" r="2.8" fill="#fff" stroke="#059669" stroke-width="1.6"/><circle cx="21" cy="6" r="2.8" fill="#059669"/></svg></span>
+                  <span><strong>Band Sweep Arc:</strong> Hollow = Low edge, Solid = High edge</span>
+                </div>
+              </div>
+
+              <div class="insight-callout">
+                <strong>Topology Works on Mountain Slopes:</strong>
+                A 5/8λ vertical sits deep in the capacitive corner (R_p ≈ 1,500 Ω ≫ 50 Ω). Shunt L rotates clockwise on the teal constant-G circle straight onto the bold r = 1 (50 Ω) circle regardless of whether raw R is 35 Ω or 120 Ω; Series C then slides directly down r = 1 into the bullseye.
+              </div>
+
+              <div class="insight-callout red-box">
+                <strong>One Wire, One Box (10.35 m Dual-Band SOTA):</strong>
+                On 17m, clip Shunt L (1.37 µH) + 34.52 pF for +8.17 dBi DX gain. On 40m, unclip Shunt L and drop in 708.5 pF—zero coil loss and 1.06:1 SWR without lowering the mast!
+              </div>
+            </div>
+          </article>`;
+
+        document.getElementById("groupBContainer").innerHTML = htmlB;
+
+        // Wire "Send to Sandbox" buttons
+        document.querySelectorAll("[data-jump]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            loadPresetIntoSandbox(btn.getAttribute("data-jump"));
+            switchTab("sandbox");
+          });
+        });
+      }
+
+      /* =====================================================================
+         5. TAB 2 RENDERER: COMBINED 7-ANTENNA OVERLAY + HYPERBOLA + TABLE
+         ===================================================================== */
+      function renderTab2() {
+        const rGnd = state.groundMode === "all" ? 15 : Number(state.groundMode);
+        const gp = GROUND_PROFILES.find(g => g.rGnd === rGnd) || GROUND_PROFILES[1];
+        document.getElementById("overlayGroundLabel").textContent =
+          `${gp.name} (R_gnd = ${rGnd} Ω)` + (state.groundMode === "all" ? " — nominal 15 Ω overlay" : "");
+
+        const traces = ANTENNAS.map(ant => {
+          const ev = evaluateNetwork({ ...ant, rGnd });
+          return {
+            ev,
+            step1Color: ant.overlayColor,
+            step1Arrow: ant.overlayArrow,
+            step2Color: ant.overlayColor,
+            step2Arrow: ant.overlayArrow,
+            sweepColor: ant.overlayColor,
+            rawColor: ant.overlayColor,
+            label: ant.shortLabel,
+            opacity: state.overlayVisible[ant.id] ? 1.0 : 0.07
+          };
+        });
+
+        document.getElementById("combinedSmithHost").innerHTML = renderSmithSVG(traces, {
+          large: true,
+          suppressCallouts: true
+        });
+
+        // Clickable Filter Pills
+        const pillBar = document.getElementById("overlayLegendBar");
+        pillBar.innerHTML = ANTENNAS.map(ant => {
+          const dim = state.overlayVisible[ant.id] ? "" : "dimmed";
+          return `<button class="length-pill ${dim}" data-toggle-ant="${ant.id}">
+            <span class="dot" style="background:${ant.overlayColor}"></span>
+            ${ant.shortLabel}
+          </button>`;
+        }).join("");
+
+        pillBar.querySelectorAll("[data-toggle-ant]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-toggle-ant");
+            state.overlayVisible[id] = !state.overlayVisible[id];
+            if (!Object.values(state.overlayVisible).some(Boolean)) {
+              state.overlayVisible[id] = true;
+            }
+            renderTab2();
+          });
+        });
+
+        renderHyperbolaSVG();
+        renderMasterTable();
+      }
+
+      function renderHyperbolaSVG() {
+        const host = document.getElementById("hyperbolaHost");
+        const W = 580;
+        const H = 286;
+        const padL = 54, padR = 58, padT = 26, padB = 40;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const lMin = 9.80, lMax = 13.35;
+        const xMin = -30, xMax = 340;
+        const cMin = 0, cMax = 1000;
+
+        const toPxX = l => padL + ((l - lMin) / (lMax - lMin)) * plotW;
+        const toPxY_X = xv => padT + plotH - ((xv - xMin) / (xMax - xMin)) * plotH;
+        const toPxY_C = cv => padT + plotH - ((Math.min(cv, cMax) - cMin) / (cMax - cMin)) * plotH;
+        const w40 = 2.0 * Math.PI * 7.100 * 1e6;
+
+        let svg = `<svg class="hyperbola-svg" id="hyperbolaSvg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+        svg += `<defs><clipPath id="hypClip"><rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}"/></clipPath></defs>`;
+        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>`;
+
+        [0, 100, 200, 300].forEach(xv => {
+          const py = toPxY_X(xv);
+          svg += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + plotW}" y2="${py.toFixed(1)}" stroke="${xv === 0 ? "#475569" : "#e2e8f0"}" stroke-width="${xv === 0 ? 1.2 : 0.9}" stroke-dasharray="${xv === 0 ? "4,3" : "none"}"/>`;
+          svg += `<text x="${padL - 7}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="9.4" fill="#b45309" font-weight="800">${xv >= 0 ? "+" + xv : xv}</text>`;
+        });
+
+        [0, 200, 400, 600, 800, 1000].forEach(cv => {
+          const py = toPxY_C(cv);
+          svg += `<line x1="${padL + plotW}" y1="${py.toFixed(1)}" x2="${padL + plotW + 4}" y2="${py.toFixed(1)}" stroke="#dc2626" stroke-width="1"/>`;
+          svg += `<text x="${padL + plotW + 7}" y="${(py + 3.5).toFixed(1)}" text-anchor="start" font-family="ui-monospace,monospace" font-size="9.4" fill="#dc2626" font-weight="800">${cv === 1000 ? "≥1000" : cv}</text>`;
+        });
+
+        [10.0, 10.5, 11.0, 11.5, 12.0, 12.5, 13.0].forEach(lv => {
+          const px = toPxX(lv);
+          svg += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + plotH}" stroke="#f1f5f9" stroke-width="1"/>`;
+          svg += `<text x="${px.toFixed(1)}" y="${padT + plotH + 14}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.3" fill="#475569" font-weight="700">${lv.toFixed(1)}m</text>`;
+        });
+
+        const pxRes = toPxX(9.996);
+        svg += `<line x1="${pxRes.toFixed(1)}" y1="${padT}" x2="${pxRes.toFixed(1)}" y2="${padT + plotH}" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,3" opacity="0.6"/>`;
+        svg += `<text x="${(pxRes + 4).toFixed(1)}" y="${padT + 14}" font-family="sans-serif" font-size="8.6" fill="#b91c1c" font-weight="800">C → ∞ (X_ant = 0)</text>`;
+
+        svg += `<g clip-path="url(#hypClip)">`;
+
+        let pathX = "";
+        for (let l = lMin; l <= lMax + 0.001; l += 0.04) {
+          const p = monopolePhysics(7.100, l);
+          pathX += (pathX === "" ? "M" : "L") + `${toPxX(l).toFixed(1)},${toPxY_X(p.xAnt).toFixed(1)} `;
+        }
+        svg += `<path d="${pathX}" fill="none" stroke="#d97706" stroke-width="2.6" stroke-linecap="round"/>`;
+
+        let pathC = "";
+        for (let l = 10.22; l <= lMax + 0.001; l += 0.02) {
+          const p = monopolePhysics(7.100, l);
+          if (p.xAnt > 18) {
+            const cPf = (1.0 / (w40 * p.xAnt)) * 1e12;
+            pathC += (pathC === "" ? "M" : "L") + `${toPxX(l).toFixed(1)},${toPxY_C(cPf).toFixed(1)} `;
+          }
+        }
+        svg += `<path d="${pathC}" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/>`;
+
+        ANTENNAS.filter(a => a.group === "B").forEach(ant => {
+          const p = monopolePhysics(7.100, ant.lengthM);
+          const px = toPxX(ant.lengthM);
+          svg += `<circle cx="${px.toFixed(1)}" cy="${toPxY_X(p.xAnt).toFixed(1)}" r="4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.3"/>`;
+          if (!ant.directC) {
+            const cExact = (1.0 / (w40 * p.xAnt)) * 1e12;
+            const pyC = toPxY_C(cExact);
+            svg += `<circle cx="${px.toFixed(1)}" cy="${pyC.toFixed(1)}" r="4.6" fill="#dc2626" stroke="#ffffff" stroke-width="1.4"/>`;
+            const lx = cExact > 600 ? px + 26 : px + 4;
+            svg += `<text x="${lx.toFixed(1)}" y="${(pyC - 9).toFixed(1)}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9.2" font-weight="800" fill="#991b1b" stroke="#ffffff" stroke-width="3" paint-order="stroke">${Math.round(cExact)}pF</text>`;
+          }
+        });
+
+        svg += `<line id="hypCrossX" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0f172a" stroke-width="1" stroke-dasharray="3,2" visibility="hidden"/>`;
+        svg += `<circle id="hypDotX" cx="0" cy="0" r="4.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" visibility="hidden"/>`;
+        svg += `<circle id="hypDotC" cx="0" cy="0" r="4.4" fill="#dc2626" stroke="#ffffff" stroke-width="1.4" visibility="hidden"/>`;
+        svg += `</g>`;
+
+        svg += `<text x="${padL + plotW / 2}" y="${H - 7}" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#334155" font-weight="800">40m Radiator Length L (meters, VF = 0.97)</text>`;
+        svg += `<text x="14" y="${padT + plotH / 2}" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#b45309" font-weight="800" transform="rotate(-90 14 ${padT + plotH / 2})">Raw X_ant (Ω)</text>`;
+        svg += `<text x="${W - 11}" y="${padT + plotH / 2}" text-anchor="middle" font-family="sans-serif" font-size="9.8" fill="#dc2626" font-weight="800" transform="rotate(90 ${W - 11} ${padT + plotH / 2})">Series C_ser (pF)</text>`;
+
+        svg += `<g font-family="sans-serif" font-size="9.2" font-weight="800">
+          <line x1="${padL + 8}" y1="13" x2="${padL + 26}" y2="13" stroke="#d97706" stroke-width="2.6"/>
+          <text x="${padL + 31}" y="16.5" fill="#92400e">Raw X_ant(L) [Left]</text>
+          <line x1="${padL + 195}" y1="13" x2="${padL + 213}" y2="13" stroke="#dc2626" stroke-width="2.8"/>
+          <text x="${padL + 218}" y="16.5" fill="#991b1b">Required Series C(L) [Right]</text>
+        </g>`;
+
+        svg += `<rect id="hypHitRect" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>`;
+        svg += `</svg>`;
+        host.innerHTML = svg;
+
+        const svgEl = document.getElementById("hyperbolaSvg");
+        const hit = document.getElementById("hypHitRect");
+        const cross = document.getElementById("hypCrossX");
+        const dX = document.getElementById("hypDotX");
+        const dC = document.getElementById("hypDotC");
+
+        hit.addEventListener("mousemove", e => {
+          const rect = svgEl.getBoundingClientRect();
+          const svgX = (e.clientX - rect.left) * (W / rect.width);
+          const lVal = Math.max(lMin, Math.min(lMax, lMin + ((svgX - padL) / plotW) * (lMax - lMin)));
+          const p = monopolePhysics(7.100, lVal);
+          const px = toPxX(lVal);
+
+          cross.setAttribute("x1", px.toFixed(1));
+          cross.setAttribute("x2", px.toFixed(1));
+          cross.setAttribute("visibility", "visible");
+          dX.setAttribute("cx", px.toFixed(1));
+          dX.setAttribute("cy", toPxY_X(p.xAnt).toFixed(1));
+          dX.setAttribute("visibility", "visible");
+
+          let cLine = "Direct / Inductive Match";
+          if (p.xAnt > 0.5) {
+            const cPf = (1.0 / (w40 * p.xAnt)) * 1e12;
+            cLine = cPf > 5000 ? `${cPf.toFixed(0)} pF (Near ∞)` : `${cPf.toFixed(1)} pF`;
+            if (cPf <= cMax * 1.05) {
+              dC.setAttribute("cx", px.toFixed(1));
+              dC.setAttribute("cy", toPxY_C(cPf).toFixed(1));
+              dC.setAttribute("visibility", "visible");
+            } else {
+              dC.setAttribute("visibility", "hidden");
+            }
+          } else {
+            dC.setAttribute("visibility", "hidden");
+          }
+
+          showTooltip(e.clientX, e.clientY, {
+            title: `40m Monopole L = ${lVal.toFixed(2)} m (${p.hElec.toFixed(3)}λ)`,
+            lines: [
+              `R_rad = ${p.rRad.toFixed(1)} Ω`,
+              `X_ant = ${p.xAnt >= 0 ? "+" : "−"}j${Math.abs(p.xAnt).toFixed(1)} Ω`,
+              `C_ser = ${cLine}`,
+              `D_hor = +${p.dirDbi.toFixed(2)} dBi`
+            ]
+          });
+        });
+
+        hit.addEventListener("mouseleave", () => {
+          cross.setAttribute("visibility", "hidden");
+          dX.setAttribute("visibility", "hidden");
+          dC.setAttribute("visibility", "hidden");
+          hideTooltip();
+        });
+      }
+
+      function renderMasterTable() {
+        const tbl = document.getElementById("masterSummaryTable");
+        let html = `
+          <thead>
+            <tr>
+              <th>Band / Length</th>
+              <th>Topology</th>
+              <th>KCO-13 Series C</th>
+              <th>Shunt L</th>
+              <th>SWR (5 / 15 / 30Ω)</th>
+              <th>Edges (15Ω)</th>
+              <th>Net Eff</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><td colspan="7">Group A — 5/8-Wave Verticals (Topology: Shunt L + Series C)</td></tr>`;
+
+        ANTENNAS.forEach((ant, idx) => {
+          if (idx === 2) {
+            html += `<tr class="group-row"><td colspan="7">Group B — 40m Stretched 1/4-Wave Verticals (7.100 MHz, Series C Only)</td></tr>`;
+          }
+          const e5  = evaluateNetwork({ ...ant, rGnd: 5 });
+          const e15 = evaluateNetwork({ ...ant, rGnd: 15 });
+          const e30 = evaluateNetwork({ ...ant, rGnd: 30 });
+
+          html += `
+            <tr>
+              <td><span class="dot" style="background:${ant.overlayColor};margin-right:5px;"></span><strong>${ant.band} ${ant.lengthM.toFixed(2)}m</strong></td>
+              <td>${ant.topoShort}</td>
+              <td style="color:var(--crimson);font-weight:800;">${ant.directC ? "Direct" : ant.seriesCPf.toFixed(ant.seriesCPf < 100 ? 2 : 1) + " pF"}</td>
+              <td style="color:var(--teal-dark);font-weight:800;">${ant.useShuntL ? ant.shuntLUh.toFixed(2) + " µH" : "—"}</td>
+              <td>${e5.gIn.swr.toFixed(2)} / <strong>${e15.gIn.swr.toFixed(2)}</strong> / ${e30.gIn.swr.toFixed(2)}</td>
+              <td>${e15.swrLow.toFixed(2)} / ${e15.swrHigh.toFixed(2)}</td>
+              <td style="color:var(--emerald);font-weight:800;">${e15.matchEffPct.toFixed(1)}%</td>
+            </tr>`;
+        });
+
+        html += `</tbody>`;
+        tbl.innerHTML = html;
+      }
+
+      /* =====================================================================
+         6. TAB 3 RENDERER: INTERACTIVE BENCH SANDBOX
+         ===================================================================== */
+      function loadPresetIntoSandbox(presetId) {
+        const ant = ANTENNAS.find(a => a.id === presetId);
+        if (!ant) return;
+        const sb = state.sandbox;
+        sb.activePresetId = ant.id;
+        sb.vnaMode = false;
+        sb.freqMhz = ant.freqMhz;
+        sb.fLow = ant.fLow;
+        sb.fHigh = ant.fHigh;
+        sb.lengthM = ant.lengthM;
+        sb.useShuntL = ant.useShuntL;
+        sb.shuntLUh = ant.shuntLUh;
+        sb.directC = ant.directC;
+        sb.seriesCPf = ant.seriesCPf || 708.5;
+        if (state.groundMode !== "all") {
+          sb.rGnd = Number(state.groundMode);
+        }
+        // Pre-populate VNA fields with current raw Z so switching to VNA mode is seamless
+        const p = monopolePhysics(sb.freqMhz, sb.lengthM);
+        sb.vnaR = Number((p.rRad + sb.rGnd).toFixed(1));
+        sb.vnaX = Number(p.xAnt.toFixed(1));
+      }
+
+      function renderTab3() {
+        const sb = state.sandbox;
+        const ev = evaluateNetwork({ ...sb });
+
+        // Preset buttons
+        const pHost = document.getElementById("sbPresetButtons");
+        pHost.innerHTML = ANTENNAS.map(ant => {
+          const cls = (ant.group === "A" ? "topo3-chip " : "") + (sb.activePresetId === ant.id && !sb.vnaMode ? "active-chip" : "");
+          return `<button class="preset-chip ${cls}" data-sb-preset="${ant.id}">${ant.shortLabel}</button>`;
+        }).join("");
+
+        pHost.querySelectorAll("[data-sb-preset]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            loadPresetIntoSandbox(btn.getAttribute("data-sb-preset"));
+            renderTab3();
+          });
+        });
+
+        // Sync inputs
+        document.getElementById("sbVnaModeCheck").checked = sb.vnaMode;
+        document.getElementById("sbVnaBlock").style.display = sb.vnaMode ? "flex" : "none";
+        document.getElementById("sbModelSliders").classList.toggle("disabled-block", sb.vnaMode);
+        document.getElementById("sbLenSlider").disabled = sb.vnaMode;
+        document.getElementById("sbGndSlider").disabled = sb.vnaMode;
+
+        document.getElementById("sbVnaR").value = sb.vnaR;
+        document.getElementById("sbVnaX").value = sb.vnaX;
+        document.getElementById("sbVnaRpReadout").textContent = `Parallel Equiv. R_p = ${ev.rPar.toFixed(0)} Ω`;
+
+        document.getElementById("sbFreqSlider").value = sb.freqMhz.toFixed(3);
+        document.getElementById("sbFreqVal").textContent = `${sb.freqMhz.toFixed(3)} MHz`;
+
+        document.getElementById("sbLenSlider").value = sb.lengthM.toFixed(2);
+        document.getElementById("sbLenVal").textContent = sb.vnaMode
+          ? "Using Raw VNA Input"
+          : `${sb.lengthM.toFixed(2)} m (${ev.hElec.toFixed(3)}λ)`;
+
+        document.getElementById("sbGndSlider").value = sb.rGnd.toFixed(0);
+        document.getElementById("sbGndVal").textContent = `${sb.rGnd.toFixed(1)} Ω`;
+
+        document.getElementById("sbUnclipLCheck").checked = !sb.useShuntL;
+        document.getElementById("sbLSlider").disabled = !sb.useShuntL;
+        document.getElementById("sbLSlider").value = sb.shuntLUh.toFixed(2);
+        document.getElementById("sbLVal").textContent = sb.useShuntL
+          ? `${sb.shuntLUh.toFixed(2)} µH (+j${ev.xL0.toFixed(1)} Ω)`
+          : "UNCLIPPED (Open Circuit)";
+
+        document.getElementById("sbDirectCheck").checked = sb.directC;
+        document.getElementById("sbCapSlider").disabled = sb.directC;
+        document.getElementById("sbCapSlider").value = sb.seriesCPf.toFixed(1);
+        document.getElementById("sbCapVal").textContent = sb.directC
+          ? "BYPASSED (Direct)"
+          : `${sb.seriesCPf.toFixed(2)} pF (−j${Math.abs(ev.xC0).toFixed(1)} Ω)`;
+
+        document.querySelectorAll("#sbPowerButtons .seg-btn").forEach(b => {
+          b.classList.toggle("active", Number(b.getAttribute("data-pwr")) === sb.txPowerW);
+        });
+
+        // Header badge & sub
+        document.getElementById("sandboxHeaderSub").textContent =
+          `${sb.freqMhz.toFixed(3)} MHz | ` +
+          (sb.vnaMode ? `VNA Raw ${fmtZ(ev.zAnt)}` : `L=${sb.lengthM.toFixed(2)}m, R_gnd=${sb.rGnd}Ω`) +
+          ` | ${sb.useShuntL ? "Topo 3 (L=" + sb.shuntLUh.toFixed(2) + "µH)" : "No Shunt L"}` +
+          ` | ${sb.directC ? "Direct C" : "C=" + sb.seriesCPf.toFixed(1) + "pF"}`;
+
+        const swrBadge = document.getElementById("sandboxSwrBadge");
+        swrBadge.textContent = `SWR ${ev.gIn.swr.toFixed(2)}:1`;
+        swrBadge.className = "role-badge " + (
+          ev.gIn.swr <= 1.35 ? "badge-emerald" : (ev.gIn.swr <= 2.0 ? "badge-amber" : "badge-red")
+        );
+
+        // Render Live Smith Chart (supports Compare All 3 Grounds when not in VNA mode)
+        let traces;
+        if (state.groundMode === "all" && !sb.vnaMode) {
+          traces = GROUND_PROFILES.map(gp => ({
+            ev: evaluateNetwork({ ...sb, rGnd: gp.rGnd }),
+            step1Color: gp.color, step1Arrow: gp.arrowKey,
+            step2Color: gp.color, step2Arrow: gp.arrowKey,
+            sweepColor: gp.color, rawColor: gp.color,
+            label: `${sb.freqMhz.toFixed(2)} MHz (${gp.rGnd} Ω)`
+          }));
+        } else {
+          traces = [{
+            ev,
+            step1Color: "#0d9488", step1Arrow: "Teal",
+            step2Color: "#dc2626", step2Arrow: "Red",
+            sweepColor: sb.useShuntL ? "#d97706" : "#059669",
+            rawColor: "#d97706",
+            label: `${sb.freqMhz.toFixed(2)} MHz`
+          }];
+        }
+
+        document.getElementById("sandboxSmithHost").innerHTML = renderSmithSVG(traces, {
+          large: true,
+          showGroundKey: state.groundMode === "all" && !sb.vnaMode
+        });
+
+        // Quick 3-node strip under Smith Chart
+        document.getElementById("sandboxQuickStrip").innerHTML = `
+          <div class="metric-cell">
+            <span class="metric-k">○ Raw Z_ant</span>
+            <span class="metric-v accent-amber">${fmtZ(ev.zAnt)}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-k">◆ Post-Shunt-L Z_mid</span>
+            <span class="metric-v accent-teal">${sb.useShuntL ? fmtZ(ev.zMid) : "Shunt Unclipped"}</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-k">● Final Matched Z_in</span>
+            <span class="metric-v accent-red">${fmtZ(ev.zIn)}</span>
+          </div>`;
+
+        // Live VNA Tuning Hint
+        const hintEl = document.getElementById("sbTuningHint");
+        if (ev.gIn.swr <= 1.15) {
+          hintEl.className = "sandbox-physics-note ok";
+          hintEl.innerHTML = `<strong>Dead-Center 50 Ω Match (SWR ${ev.gIn.swr.toFixed(2)}:1):</strong> Ready for the summit. ` +
+            (sb.useShuntL
+              ? `Topology Shunt L (${sb.shuntLUh.toFixed(2)} µH) lands on the r ≈ 1 circle and Series C (${sb.seriesCPf.toFixed(2)} pF) zeroes the reactance.`
+              : `Series C cancels +j${ev.zAnt.im.toFixed(1)} Ω cleanly with zero coil loss.`);
+        } else if (sb.useShuntL) {
+          if (ev.rPar <= Z0) {
+            hintEl.className = "sandbox-physics-note";
+            hintEl.innerHTML = `<strong>Limit (R_p = ${ev.rPar.toFixed(1)} Ω ≤ 50 Ω):</strong> A resonant 1/4λ antenna has R_p &lt; 50 Ω, so an antenna-side shunt coil cannot step R up. Unclip the shunt coil for 40m Series-C mode, or stretch/shorten the wire.`;
+          } else {
+            const cHint = ev.zIn.re > 53
+              ? `<strong>R_in (${ev.zIn.re.toFixed(1)} Ω) &gt; 50 Ω:</strong> C_ser is slightly <em>too small</em> — increase Series C and reduce L_shunt slightly.`
+              : (ev.zIn.re < 47
+                ? `<strong>R_in (${ev.zIn.re.toFixed(1)} Ω) &lt; 50 Ω:</strong> C_ser is slightly <em>too large</em> — decrease Series C and increase L_shunt slightly.`
+                : `<strong>R_in ≈ 50 Ω (${ev.zIn.re.toFixed(1)} Ω):</strong> Fine-tune the shunt coil tap (or click <em>Auto-Tune L &amp; C</em>) to zero remaining reactance (${ev.zIn.im >= 0 ? "+" : "−"}j${Math.abs(ev.zIn.im).toFixed(1)} Ω).`);
+            hintEl.className = "sandbox-physics-note info";
+            hintEl.innerHTML = `<strong>Live VNA Tuning Hint (Topo 3):</strong> ${cHint}`;
+          }
+        } else {
+          hintEl.className = "sandbox-physics-note";
+          if (ev.zAnt.im < -5) {
+            hintEl.innerHTML = `<strong>Antenna is Capacitive (${fmtZ(ev.zAnt)}):</strong> Series C alone rotates further into the lower capacitive hemisphere. Re-enable <em>Shunt Coil (Topology)</em> or lengthen the wire past 1/4λ.`;
+          } else {
+            const xDir = ev.zIn.im > 8 ? "C_ser is too large (still inductive)" : (ev.zIn.im < -8 ? "C_ser is too small (pushed capacitive)" : "Reactance is zeroed; SWR is set purely by R_in / 50 Ω");
+            hintEl.innerHTML = `<strong>Live VNA Tuning Hint (Series-C Mode):</strong> ${xDir}. Click <em>Auto-Tune L &amp; C</em> for exact resonance.`;
+          }
+        }
+
+        // Telemetry Cards
+        const swrCls = ev.gIn.swr <= 1.35 ? "good" : (ev.gIn.swr <= 2.0 ? "warn" : "bad");
+        const edgeTxt = ev.swrLow !== null ? `${ev.swrLow.toFixed(2)}:1 / ${ev.swrHigh.toFixed(2)}:1` : "Single-Freq VNA";
+        const eirpTxt = ev.netEirpDbi !== null
+          ? `+${ev.netEirpDbi.toFixed(2)} dBi (η_rad ${ev.radEffPct.toFixed(1)}%)`
+          : "N/A (VNA Raw Mode)";
+
+        document.getElementById("sbTelemetryGrid").innerHTML = `
+          <div class="tele-card">
+            <span class="tele-k">Center SWR &amp; Return Loss</span>
+            <span class="tele-v ${swrCls}">${ev.gIn.swr.toFixed(2)}:1 &nbsp;|&nbsp; RL ${ev.gIn.rlDb.toFixed(1)} dB</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-k">Band-Edge SWR (${sb.fLow.toFixed(2)}–${sb.fHigh.toFixed(2)})</span>
+            <span class="tele-v">${edgeTxt}</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-k">Net EIRP &amp; Rad Efficiency</span>
+            <span class="tele-v good">${eirpTxt}</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-k">Matching Network Efficiency</span>
+            <span class="tele-v teal">${ev.matchEffPct.toFixed(2)}% (Coil Q_u = ${COIL_QU})</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-k">Cap Peak Voltage @ ${sb.txPowerW} W</span>
+            <span class="tele-v ${ev.vCapPk > 2000 ? "warn" : ""}">${sb.directC ? "0 V (Bypass)" : ev.vCapPk.toFixed(0) + " V pk"}</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-k">Cap RMS Current &amp; Reactive VAR</span>
+            <span class="tele-v">${sb.directC ? "0 A" : ev.iCapRms.toFixed(2) + " A  |  " + (ev.qCapVar >= 1000 ? (ev.qCapVar/1000).toFixed(2) + " kVAR" : ev.qCapVar.toFixed(0) + " VAR")}</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-k">Shunt Coil RMS Current @ ${sb.txPowerW} W</span>
+            <span class="tele-v teal">${sb.useShuntL ? ev.iCoilRms.toFixed(2) + " A rms" : "0.00 A (Unclipped)"}</span>
+          </div>
+          <div class="tele-card">
+            <span class="tele-k">Antenna Terminal Peak Voltage</span>
+            <span class="tele-v">${ev.vAntPk.toFixed(0)} V pk</span>
+          </div>`;
+      }
+
+      /* =====================================================================
+         7. TOOLTIP ENGINE & GLOBAL EVENT WIRING
+         ===================================================================== */
+      const tooltipEl = document.getElementById("rfTooltip");
+
+      function showTooltip(clientX, clientY, data) {
+        tooltipEl.innerHTML = `<div class="tt-title">${data.title}</div>` +
+          data.lines.map(l => `<div>${l}</div>`).join("");
+        tooltipEl.classList.add("visible");
+
+        const pad = 14;
+        const rect = tooltipEl.getBoundingClientRect();
+        let left = clientX + pad;
+        let top = clientY + pad;
+        if (left + rect.width > window.innerWidth - 10) left = clientX - rect.width - pad;
+        if (top + rect.height > window.innerHeight - 10) top = clientY - rect.height - pad;
+        tooltipEl.style.left = `${Math.max(8, left)}px`;
+        tooltipEl.style.top = `${Math.max(8, top)}px`;
+      }
+
+      function hideTooltip() {
+        tooltipEl.classList.remove("visible");
+      }
+
+      document.addEventListener("mousemove", e => {
+        const target = e.target.closest ? e.target.closest(".hover-target") : null;
+        if (target && target.dataset.tt) {
+          try {
+            showTooltip(e.clientX, e.clientY, JSON.parse(decodeURIComponent(target.dataset.tt)));
+          } catch (_) {
+            hideTooltip();
+          }
+        } else if (!e.target.closest || !e.target.closest("#hypHitRect")) {
+          hideTooltip();
+        }
+      });
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll("#viewTabs .seg-btn").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+        });
+        document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(`panel-${tabId}`).classList.add("active");
+        hideTooltip();
+        renderActiveView();
+      }
+
+      function renderActiveView() {
+        try {
+          if (state.activeTab === "atlas") renderTab1();
+          else if (state.activeTab === "overlay") renderTab2();
+          else if (state.activeTab === "sandbox") renderTab3();
+        } catch (err) {
+          console.error("Smith Chart Atlas render error:", err);
+        }
+      }
+
+      function initEvents() {
+        // Tabs
+        document.querySelectorAll("#viewTabs .seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+        });
+
+        // Global Ground Buttons
+        document.querySelectorAll("#groundButtons .seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#groundButtons .seg-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.groundMode = btn.getAttribute("data-ground");
+            if (state.groundMode !== "all") {
+              state.sandbox.rGnd = Number(state.groundMode);
+            }
+            renderActiveView();
+          });
+        });
+
+        // Global Admittance (G/B) Grid Toggle
+        const gbBtn = document.getElementById("gbGridToggle");
+        gbBtn.addEventListener("click", () => {
+          state.showAdmittance = !state.showAdmittance;
+          gbBtn.classList.toggle("active", state.showAdmittance);
+          renderActiveView();
+        });
+
+        // Tab 2 Quick Filters
+        document.getElementById("filtAll").addEventListener("click", () => {
+          ANTENNAS.forEach(a => { state.overlayVisible[a.id] = true; });
+          renderTab2();
+        });
+        document.getElementById("filt58").addEventListener("click", () => {
+          ANTENNAS.forEach(a => { state.overlayVisible[a.id] = a.group === "A"; });
+          renderTab2();
+        });
+        document.getElementById("filt40").addEventListener("click", () => {
+          ANTENNAS.forEach(a => { state.overlayVisible[a.id] = a.group === "B"; });
+          renderTab2();
+        });
+
+        // Tab 3 Sandbox Controls
+        document.getElementById("sbVnaModeCheck").addEventListener("change", e => {
+          state.sandbox.vnaMode = e.target.checked;
+          if (state.sandbox.vnaMode) {
+            const p = monopolePhysics(state.sandbox.freqMhz, state.sandbox.lengthM);
+            state.sandbox.vnaR = Number((p.rRad + state.sandbox.rGnd).toFixed(1));
+            state.sandbox.vnaX = Number(p.xAnt.toFixed(1));
+          }
+          renderTab3();
+        });
+
+        document.getElementById("sbVnaR").addEventListener("input", e => {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val) && val > 0) {
+            state.sandbox.vnaR = val;
+            renderTab3();
+          }
+        });
+
+        document.getElementById("sbVnaX").addEventListener("input", e => {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val)) {
+            state.sandbox.vnaX = val;
+            renderTab3();
+          }
+        });
+
+        document.getElementById("sbFreqSlider").addEventListener("input", e => {
+          const f = parseFloat(e.target.value);
+          state.sandbox.freqMhz = f;
+          const span = f < 10 ? 0.10 : (f < 16 ? 0.175 : 0.05);
+          state.sandbox.fLow = Number((f - span).toFixed(3));
+          state.sandbox.fHigh = Number((f + span).toFixed(3));
+          state.sandbox.activePresetId = null;
+          renderTab3();
+        });
+
+        document.querySelectorAll("[data-band-f]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.sandbox.freqMhz = parseFloat(btn.getAttribute("data-band-f"));
+            state.sandbox.fLow = parseFloat(btn.getAttribute("data-band-lo"));
+            state.sandbox.fHigh = parseFloat(btn.getAttribute("data-band-hi"));
+            state.sandbox.activePresetId = null;
+            renderTab3();
+          });
+        });
+
+        document.getElementById("sbLenSlider").addEventListener("input", e => {
+          state.sandbox.lengthM = parseFloat(e.target.value);
+          state.sandbox.activePresetId = null;
+          renderTab3();
+        });
+
+        document.getElementById("sbGndSlider").addEventListener("input", e => {
+          state.sandbox.rGnd = parseFloat(e.target.value);
+          renderTab3();
+        });
+
+        document.getElementById("sbUnclipLCheck").addEventListener("change", e => {
+          state.sandbox.useShuntL = !e.target.checked;
+          renderTab3();
+        });
+
+        document.getElementById("sbLSlider").addEventListener("input", e => {
+          state.sandbox.shuntLUh = parseFloat(e.target.value);
+          state.sandbox.useShuntL = true;
+          renderTab3();
+        });
+
+        document.querySelectorAll("[data-set-l]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.sandbox.shuntLUh = parseFloat(btn.getAttribute("data-set-l"));
+            state.sandbox.useShuntL = true;
+            renderTab3();
+          });
+        });
+
+        document.getElementById("sbDirectCheck").addEventListener("change", e => {
+          state.sandbox.directC = e.target.checked;
+          renderTab3();
+        });
+
+        document.getElementById("sbCapSlider").addEventListener("input", e => {
+          state.sandbox.seriesCPf = parseFloat(e.target.value);
+          state.sandbox.directC = false;
+          renderTab3();
+        });
+
+        document.querySelectorAll("[data-set-cap]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.sandbox.seriesCPf = parseFloat(btn.getAttribute("data-set-cap"));
+            state.sandbox.directC = false;
+            renderTab3();
+          });
+        });
+
+        document.querySelectorAll("#sbPowerButtons .seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.sandbox.txPowerW = Number(btn.getAttribute("data-pwr"));
+            renderTab3();
+          });
+        });
+
+        document.getElementById("sbAutoTuneBtn").addEventListener("click", () => {
+          const solved = solveOptimalMatch(state.sandbox);
+          state.sandbox.directC = solved.directC;
+          state.sandbox.seriesCPf = solved.seriesCPf;
+          if (state.sandbox.useShuntL && solved.shuntLUh) {
+            state.sandbox.shuntLUh = solved.shuntLUh;
+          }
+          renderTab3();
+        });
+      }
+
+      // Initialize with 17m 5/8λ Topo 3 preloaded in Sandbox & Atlas active
+      loadPresetIntoSandbox("A17");
+      initEvents();
+      renderActiveView();
+    })();
+  </script>
+</body>
+</html>
