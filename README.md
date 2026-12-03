@@ -1,8 +1,8 @@
----
-
 https://xorbkpt.github.io/HF-SOTA/
----
 Vertical HF Radio Antennas
+
+https://xorbkpt.github.io/HF-SOTA/Smith_Chart/
+Smith Charts
 
 KC0-13 Silver Mica 6.3kV Capacitors *in series* with high Q shunt inductors allow portable operation on 20m–10m with 5/8λ antennas at **> +7.2 dBi gain**. On a dusk EU SOTA summit reaching North Carolina or Osaka, the **transmitter power budget**, the **spatial signal-to-interference ratio (SIR)**, and the **receiver front-end dynamic range** are better. Click link for results and optimal antenna circuit configurations.
 
